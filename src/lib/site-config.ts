@@ -8,7 +8,7 @@ export const siteConfig = {
     alt: "BHARATHI TRADERS",
   },
   description:
-    "Clear information about weekly and monthly chit plans. The application page is a preview only; information is not sent or saved.",
+    "Clear information about weekly and monthly chit plans and public application submissions.",
   contact: {
     confirmed: false,
     phone: "",

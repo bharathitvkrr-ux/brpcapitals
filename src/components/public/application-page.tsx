@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { plans } from "../../features/plans/data/plans.static";
 import type { Plan, PlanCategory } from "../../features/plans/types";
 import { getTranslations } from "../../lib/i18n";
@@ -57,6 +58,7 @@ export default function ApplicationPage({
   initialPlan?: Plan;
 }) {
   const { language } = usePublicLanguage();
+  const router = useRouter();
   const t = getTranslations(language);
   const [category, setCategory] = useState<PlanCategory>(
     initialPlan?.category ?? "weekly",
@@ -71,6 +73,14 @@ export default function ApplicationPage({
   const [touched, setTouched] = useState<
     Partial<Record<ApplicationFieldName, boolean>>
   >({});
+  const [serverFieldErrors, setServerFieldErrors] = useState<
+    Partial<Record<ApplicationFieldName, string>>
+  >({});
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInProgress = useRef(false);
+  const submissionKey = useRef<string | null>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const availablePlans = plans.filter((plan) => plan.category === category);
   const selectedPlan = availablePlans.find((plan) => plan.id === planId);
@@ -78,9 +88,13 @@ export default function ApplicationPage({
   const validate = (field: ApplicationFieldName) => {
     switch (field) {
       case "name":
-        return values.name.trim() ? undefined : t.form.errors.name;
+        return values.name.trim().length >= 2 &&
+          values.name.trim().length <= 100
+          ? undefined
+          : t.form.errors.name;
       case "email":
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
+        return values.email.trim().length <= 254 &&
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
           ? undefined
           : t.form.errors.email;
       case "phone":
@@ -88,21 +102,136 @@ export default function ApplicationPage({
           ? undefined
           : t.form.errors.phone;
       case "address":
-        return values.address.trim() ? undefined : t.form.errors.address;
+        return values.address.trim().length >= 5 &&
+          values.address.trim().length <= 500
+          ? undefined
+          : t.form.errors.address;
       case "plan":
         return selectedPlan ? undefined : t.form.errors.plan;
     }
   };
 
   const errorFor = (field: ApplicationFieldName) =>
-    touched[field] ? validate(field) : undefined;
+    touched[field]
+      ? serverFieldErrors[field] ?? validate(field)
+      : undefined;
 
   const markTouched = (field: ApplicationFieldName) => {
     setTouched((current) => ({ ...current, [field]: true }));
   };
 
+  const submitApplication = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+
+    if (submissionInProgress.current) {
+      return;
+    }
+
+    setSubmitError("");
+    setServerFieldErrors({});
+    setTouched({
+      name: true,
+      email: true,
+      phone: true,
+      address: true,
+      plan: true,
+    });
+
+    const hasErrors =
+      Boolean(validate("name")) ||
+      Boolean(validate("email")) ||
+      Boolean(validate("phone")) ||
+      Boolean(validate("address")) ||
+      Boolean(validate("plan"));
+
+    if (hasErrors || !selectedPlan) {
+      return;
+    }
+
+    if (!submissionKey.current) {
+      submissionKey.current =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+              const random = Math.floor(Math.random() * 16);
+              const value = char === "x" ? random : (random & 0x3) | 0x8;
+              return value.toString(16);
+            });
+    }
+
+    submissionInProgress.current = true;
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          submissionKey: submissionKey.current,
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
+          address: values.address,
+          planId: selectedPlan.id,
+          companyWebsite: honeypotRef.current?.value ?? "",
+        }),
+      });
+
+      const result = (await response.json()) as {
+        applicationId?: string;
+        error?: string;
+        fieldErrors?: unknown;
+      };
+
+      if (!response.ok || !result.applicationId) {
+        const fieldKeys = Array.isArray(result.fieldErrors)
+          ? result.fieldErrors.filter(
+              (field): field is ApplicationFieldName =>
+                field === "name" ||
+                field === "email" ||
+                field === "phone" ||
+                field === "address" ||
+                field === "plan",
+            )
+          : [];
+
+        if (fieldKeys.length > 0) {
+          const mappedErrors: Partial<
+            Record<ApplicationFieldName, string>
+          > = {};
+          for (const field of fieldKeys) {
+            mappedErrors[field] = t.form.errors[field];
+          }
+          setServerFieldErrors(mappedErrors);
+        } else {
+          setSubmitError(t.form.submitError);
+        }
+        return;
+      }
+
+      router.push(
+        `/application-success?applicationId=${encodeURIComponent(result.applicationId)}`,
+      );
+    } catch {
+      setSubmitError(t.form.submitError);
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
   const updateValue = (field: keyof ApplicationValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+    setServerFieldErrors((current) => {
+      if (!current[field]) {
+        return current;
+      }
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
   };
 
   const nameError = errorFor("name");
@@ -133,10 +262,26 @@ export default function ApplicationPage({
                 </small>
               )}
             </div>
-            <p className="application-notice">{t.form.previewNotice}</p>
+            <p className="application-notice">{t.form.submissionNotice}</p>
           </aside>
 
-          <section className="form-card" aria-label={t.form.title}>
+          <form
+            className="form-card"
+            aria-label={t.form.title}
+            onSubmit={submitApplication}
+            noValidate
+          >
+            <div className="application-honeypot" aria-hidden="true">
+              <label htmlFor="application-company-website">Website</label>
+              <input
+                ref={honeypotRef}
+                id="application-company-website"
+                name="companyWebsite"
+                type="text"
+                autoComplete="off"
+                tabIndex={-1}
+              />
+            </div>
             <div className="form-grid">
               <ApplicationField
                 id="application-name"
@@ -250,6 +395,10 @@ export default function ApplicationPage({
                       if (category !== "weekly") {
                         setCategory("weekly");
                         setPlanId("");
+                        setServerFieldErrors((current) => ({
+                          ...current,
+                          plan: undefined,
+                        }));
                       }
                     }}
                   >
@@ -263,6 +412,10 @@ export default function ApplicationPage({
                       if (category !== "monthly") {
                         setCategory("monthly");
                         setPlanId("");
+                        setServerFieldErrors((current) => ({
+                          ...current,
+                          plan: undefined,
+                        }));
                       }
                     }}
                   >
@@ -284,7 +437,13 @@ export default function ApplicationPage({
                     planError ? "application-plan-error" : undefined
                   }
                   value={planId}
-                  onChange={(event) => setPlanId(event.target.value)}
+                  onChange={(event) => {
+                    setPlanId(event.target.value);
+                    setServerFieldErrors((current) => ({
+                      ...current,
+                      plan: undefined,
+                    }));
+                  }}
                   onBlur={() => markTouched("plan")}
                 >
                   <option value="">{t.form.choose}</option>
@@ -296,7 +455,21 @@ export default function ApplicationPage({
                 </select>
               </ApplicationField>
             </div>
-          </section>
+            {submitError && (
+              <p className="application-submit-error" role="alert">
+                {submitError}
+              </p>
+            )}
+            <div className="application-actions">
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? t.form.submitting : t.form.submit}
+              </button>
+            </div>
+          </form>
         </div>
       </section>
     </main>

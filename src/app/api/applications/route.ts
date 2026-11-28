@@ -1,0 +1,215 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import type { HydratedDocument } from "mongoose";
+import { connectToDatabase } from "../../../lib/mongodb";
+import {
+  ApplicationModel,
+  APPLICATION_STATUS,
+  type ApplicationDocument,
+} from "../../../models/Application";
+import { plans } from "../../../features/plans/data/plans.static";
+import { attemptApplicationNotification } from "../../../lib/application-notifications";
+
+type ApplicationRequest = {
+  submissionKey?: unknown;
+  name?: unknown;
+  email?: unknown;
+  phone?: unknown;
+  address?: unknown;
+  planId?: unknown;
+  companyWebsite?: unknown;
+};
+
+function isValidSubmissionKey(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  );
+}
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+}
+
+export async function POST(request: Request) {
+  let body: ApplicationRequest;
+
+  try {
+    const parsedBody: unknown = await request.json();
+    if (
+      typeof parsedBody !== "object" ||
+      parsedBody === null ||
+      Array.isArray(parsedBody)
+    ) {
+      throw new Error("Invalid request body");
+    }
+    body = parsedBody as ApplicationRequest;
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
+  }
+
+  if (
+    typeof body.companyWebsite === "string" &&
+    body.companyWebsite.trim().length > 0
+  ) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const submissionKey = body.submissionKey;
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const phone =
+    typeof body.phone === "string" ? body.phone.trim().replace(/\D/g, "") : "";
+  const address =
+    typeof body.address === "string" ? body.address.trim() : "";
+  const planId =
+    typeof body.planId === "string" ? body.planId.trim() : "";
+
+  if (!isValidSubmissionKey(submissionKey)) {
+    return NextResponse.json(
+      { error: "A valid submission identifier is required." },
+      { status: 400 },
+    );
+  }
+
+  const fieldErrors: string[] = [];
+
+  if (name.length < 2 || name.length > 100) {
+    fieldErrors.push("name");
+  }
+  if (!isValidEmail(email)) {
+    fieldErrors.push("email");
+  }
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    fieldErrors.push("phone");
+  }
+  if (address.length < 5 || address.length > 500) {
+    fieldErrors.push("address");
+  }
+
+  const selectedPlan = plans.find((plan) => plan.id === planId);
+  if (!selectedPlan) {
+    fieldErrors.push("plan");
+  }
+
+  if (fieldErrors.length > 0 || !selectedPlan) {
+    if (fieldErrors.length === 0) {
+      fieldErrors.push("plan");
+    }
+
+    return NextResponse.json(
+      {
+        error: "Please correct the application details.",
+        fieldErrors,
+      },
+      { status: 400 },
+    );
+  }
+
+  let savedApplication: HydratedDocument<ApplicationDocument>;
+  try {
+    await connectToDatabase();
+
+    const existing = await ApplicationModel.findOne({
+      submissionKey,
+    }).lean();
+
+    if (existing) {
+      return NextResponse.json(
+        {
+          applicationId: existing.applicationId,
+          status: "received",
+          duplicate: true,
+        },
+        { status: 200 },
+      );
+    }
+
+    savedApplication = await ApplicationModel.create({
+      applicationId: `BT-${randomUUID().toUpperCase()}`,
+      submissionKey,
+      applicant: { name, email, phone, address },
+      selectedPlan: {
+        id: selectedPlan.id,
+        category: selectedPlan.category,
+        name: selectedPlan.name,
+        amount: selectedPlan.amount,
+        duration: selectedPlan.duration,
+        total: selectedPlan.total,
+        advertised: selectedPlan.advertised,
+      },
+      status: APPLICATION_STATUS,
+      submittedAt: new Date(),
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === 11000
+    ) {
+      try {
+        const existing = await ApplicationModel.findOne({
+          submissionKey,
+        }).lean();
+
+        if (existing) {
+          return NextResponse.json(
+            {
+              applicationId: existing.applicationId,
+              status: "received",
+              duplicate: true,
+            },
+            { status: 200 },
+          );
+        }
+      } catch {
+        console.error("Could not check duplicate application submission.");
+      }
+    }
+
+    console.error("Could not save public application.", {
+      error:
+        typeof error === "object" &&
+        error !== null &&
+        "name" in error &&
+        typeof error.name === "string"
+          ? error.name
+          : "Unknown database error",
+    });
+    return NextResponse.json(
+      { error: "We could not submit your application right now." },
+      { status: 500 },
+    );
+  }
+
+  const applicationId = savedApplication.applicationId;
+  const notificationAttempts = await Promise.allSettled([
+    attemptApplicationNotification(savedApplication, "email", false),
+    attemptApplicationNotification(savedApplication, "whatsapp", false),
+  ]);
+
+  for (const [index, result] of notificationAttempts.entries()) {
+    if (result.status === "rejected") {
+      console.error("Application notification processing failed.", {
+        applicationId,
+        channel: index === 0 ? "email" : "whatsapp",
+      });
+    }
+  }
+
+  return NextResponse.json(
+    {
+      applicationId,
+      status: "received",
+      duplicate: false,
+    },
+    { status: 201 },
+  );
+}

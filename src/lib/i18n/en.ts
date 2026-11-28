@@ -5,12 +5,12 @@ export const en = {
     weekly: "Weekly Plans",
     monthly: "Monthly Plans",
     contact: "Contact Us",
-    apply: "Application Preview",
+    apply: "Apply Now",
     menu: "Open menu",
   },
   common: {
     view: "View Details",
-    apply: "View Application Preview",
+    apply: "Apply for a Plan",
     duration: "Duration",
     total: "Total Contribution",
     advertised: "Advertised Total",
@@ -28,7 +28,7 @@ export const en = {
     subtitle:
       "Explore weekly and monthly chit plans from BHARATHI TRADERS. Compare contribution amounts and plan durations.",
     reviewNote:
-      "Preview only: applications are not submitted, received, or reviewed.",
+      "Submit an application to have our team review your plan enquiry.",
     heroImageAlt: "Indian women reviewing information together",
     heroImageTag: "Plans made clear",
     explore: "Explore Chit Plans",
@@ -55,8 +55,8 @@ export const en = {
         "Review the contribution amounts and durations shown for each plan.",
       ],
       [
-        "View Application Preview",
-        "See the application fields and select a plan. Information is not sent or saved.",
+        "Submit an Application",
+        "Enter your details, select a plan and send the application to our team.",
       ],
     ],
     whyTitle: "Why BHARATHI TRADERS?",
@@ -66,8 +66,8 @@ export const en = {
     reasons: [
       ["Clear plan information", "See contributions, duration and advertised totals together."],
       [
-        "Application preview",
-        "View the application fields and plan selector; no information is sent or saved.",
+        "Simple application",
+        "Enter your details once and submit the selected plan for review.",
       ],
       [
         "Weekly and monthly options",
@@ -94,14 +94,14 @@ export const en = {
         "Plan details are presented in a consistent, easy-to-compare format.",
       ],
       [
-        "Application preview",
-        "View the application fields and plan selector. Information is not sent or saved.",
+        "Simple application",
+        "Enter your details once and submit the selected plan for review.",
       ],
       ["Confirmed contact details", "Contact details are shown when confirmed."],
       ["Simple access", "Move easily between plan categories and plan details."],
     ],
     explore: "Find a plan that suits your preference",
-    exploreText: "Compare available plan details or view the application preview.",
+    exploreText: "Compare available plan details or submit an application.",
     contactTitle: "Questions about a plan?",
     contactText:
       "For now, please review the plan details shown on this website.",
@@ -116,9 +116,9 @@ export const en = {
     noteTitle: "About the advertised total",
     note: "The advertised total includes the plan's stated bonus. The bonus is subject to the applicable on-time payment condition.",
     intro:
-      "Review this plan’s contribution schedule and totals. The application page is a preview; information is not sent or saved.",
+      "Review this plan’s contribution schedule and totals, then submit an application.",
     plan: "Plan",
-    apply: "View Application Preview",
+    apply: "Apply for This Plan",
     category: "Plan Category",
     weekly: "Weekly Plan",
     monthly: "Monthly Plan",
@@ -126,11 +126,11 @@ export const en = {
   disclosure:
     "Advertised totals include the bonus shown for the respective plan. Bonus is subject to the applicable on-time payment condition. Please refer to the plan details for applicable terms.",
   form: {
-    title: "Application Preview",
+    title: "Chit Plan Application",
     subtitle:
-      "Preview the application fields and select a plan. Information entered here is not sent or saved.",
-    previewNotice:
-      "Preview only: information entered here is not sent or saved. Aadhaar is not collected.",
+      "Enter your details, select a plan and submit the application for review.",
+    submissionNotice:
+      "Your application will be securely saved and sent to the BHARATHI TRADERS team for review. Aadhaar is not collected.",
     fullName: "Full Name",
     email: "Email Address",
     phone: "Phone Number",
@@ -153,6 +153,19 @@ export const en = {
       address: "Please enter your address.",
       plan: "Please select a plan.",
     },
+    submit: "Submit Application",
+    submitting: "Submitting...",
+    submitError:
+      "We could not submit your application. Please check your details and try again.",
+  },
+  applicationSuccess: {
+    eyebrow: "Application Received",
+    title: "Thank You",
+    subtitle: "Your application was submitted successfully.",
+    message:
+      "BHARATHI TRADERS has received your application. Keep the reference below for your records.",
+    reference: "Application Reference",
+    back: "View Chit Plans",
   },
   contact: {
     title: "Contact BHARATHI TRADERS",

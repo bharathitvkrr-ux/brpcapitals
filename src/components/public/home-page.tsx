@@ -144,7 +144,7 @@ export default function HomePage() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="eyebrow">{t.home.eyebrow}</span>
-            <h1>{t.home.title}</h1>
+            <h1 className="hero-title space-y-2">{t.home.title}</h1>
             <p>{t.home.subtitle}</p>
             <div className="hero-actions">
               <Link className="btn btn-primary" href="#plans">
@@ -319,3 +319,4 @@ export default function HomePage() {
     </main>
   );
 }
+ 
