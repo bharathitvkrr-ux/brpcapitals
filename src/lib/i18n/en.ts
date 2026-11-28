@@ -1,0 +1,175 @@
+export const en = {
+  nav: {
+    home: "Home",
+    about: "About Us",
+    weekly: "Weekly Plans",
+    monthly: "Monthly Plans",
+    contact: "Contact Us",
+    apply: "Application Preview",
+    menu: "Open menu",
+  },
+  common: {
+    view: "View Details",
+    apply: "View Application Preview",
+    duration: "Duration",
+    total: "Total Contribution",
+    advertised: "Advertised Total",
+    weeklyContribution: "Weekly Contribution",
+    monthlyContribution: "Monthly Contribution",
+    week: "week",
+    month: "month",
+    back: "Back to Plans",
+    learn: "Read More",
+    required: "Required",
+  },
+  home: {
+    eyebrow: "Simple plans. Clear information.",
+    title: "Choose the Right Chit Plan for Your Future",
+    subtitle:
+      "Explore weekly and monthly chit plans from BHARATHI TRADERS. Compare contribution amounts and plan durations.",
+    reviewNote:
+      "Preview only: applications are not submitted, received, or reviewed.",
+    heroImageAlt: "Indian women reviewing information together",
+    heroImageTag: "Plans made clear",
+    explore: "Explore Chit Plans",
+    introEyebrow: "Welcome",
+    welcome: "Welcome to BHARATHI TRADERS",
+    intro:
+      "We present weekly and monthly chit plan options so customers can compare contribution amounts, durations, and totals.",
+    plansTitle: "Explore Our Plans",
+    plansText: "Compare contribution options and choose the schedule that works for you.",
+    plansEyebrow: "Plans",
+    weeklyTitle: "Weekly Plans",
+    weeklyText: "Flexible weekly contribution options.",
+    monthlyTitle: "Monthly Plans",
+    monthlyText: "Straightforward monthly contribution options.",
+    allWeekly: "View All Weekly Plans",
+    allMonthly: "View All Monthly Plans",
+    howTitle: "Explore Plans",
+    howText: "Use these steps to review the available plan information.",
+    howEyebrow: "Plan overview",
+    steps: [
+      ["Explore Plans", "Browse available weekly and monthly plans."],
+      [
+        "Compare Details",
+        "Review the contribution amounts and durations shown for each plan.",
+      ],
+      [
+        "View Application Preview",
+        "See the application fields and select a plan. Information is not sent or saved.",
+      ],
+    ],
+    whyTitle: "Why BHARATHI TRADERS?",
+    approachEyebrow: "Our approach",
+    whyText:
+      "We keep the journey straightforward, from understanding a plan to making an enquiry.",
+    reasons: [
+      ["Clear plan information", "See contributions, duration and advertised totals together."],
+      [
+        "Application preview",
+        "View the application fields and plan selector; no information is sent or saved.",
+      ],
+      [
+        "Weekly and monthly options",
+        "Choose the contribution frequency that fits your preference.",
+      ],
+      ["Direct communication", "Contact the business directly for plan enquiries."],
+    ],
+    contactTitle: "Questions about a plan?",
+    contactText: "Review the plan information available on this website.",
+  },
+  about: {
+    title: "About BHARATHI TRADERS",
+    subtitle: "A simple and welcoming way to explore weekly and monthly chit plan options.",
+    business: "Our Business",
+    businessText:
+      "BHARATHI TRADERS presents a selection of weekly and monthly chit plans for customers to review. Each plan clearly shows the contribution amount, duration, total contribution and advertised total so visitors can compare the available options.",
+    approach: "Our Approach",
+    focusEyebrow: "What matters to us",
+    approachText:
+      "Our public website makes plan information easy to find and compare.",
+    points: [
+      [
+        "Clear information",
+        "Plan details are presented in a consistent, easy-to-compare format.",
+      ],
+      [
+        "Application preview",
+        "View the application fields and plan selector. Information is not sent or saved.",
+      ],
+      ["Confirmed contact details", "Contact details are shown when confirmed."],
+      ["Simple access", "Move easily between plan categories and plan details."],
+    ],
+    explore: "Find a plan that suits your preference",
+    exploreText: "Compare available plan details or view the application preview.",
+    contactTitle: "Questions about a plan?",
+    contactText:
+      "For now, please review the plan details shown on this website.",
+  },
+  list: {
+    weeklyTitle: "Weekly Chit Plans",
+    weeklyText: "Explore our weekly contribution plans and compare the available options.",
+    monthlyTitle: "Monthly Chit Plans",
+    monthlyText: "Explore our monthly contribution plans and compare the available options.",
+  },
+  details: {
+    noteTitle: "About the advertised total",
+    note: "The advertised total includes the plan's stated bonus. The bonus is subject to the applicable on-time payment condition.",
+    intro:
+      "Review this plan’s contribution schedule and totals. The application page is a preview; information is not sent or saved.",
+    plan: "Plan",
+    apply: "View Application Preview",
+    category: "Plan Category",
+    weekly: "Weekly Plan",
+    monthly: "Monthly Plan",
+  },
+  disclosure:
+    "Advertised totals include the bonus shown for the respective plan. Bonus is subject to the applicable on-time payment condition. Please refer to the plan details for applicable terms.",
+  form: {
+    title: "Application Preview",
+    subtitle:
+      "Preview the application fields and select a plan. Information entered here is not sent or saved.",
+    previewNotice:
+      "Preview only: information entered here is not sent or saved. Aadhaar is not collected.",
+    fullName: "Full Name",
+    email: "Email Address",
+    phone: "Phone Number",
+    address: "Address",
+    category: "Plan Category",
+    selectPlan: "Select Plan",
+    weekly: "Weekly",
+    monthly: "Monthly",
+    choose: "Choose a plan",
+    placeholders: {
+      name: "Enter your full name",
+      email: "you@example.com",
+      phone: "10-digit mobile number",
+      address: "Enter your complete address",
+    },
+    errors: {
+      name: "Please enter your full name.",
+      email: "Please enter a valid email address.",
+      phone: "Please enter a valid 10-digit Indian mobile number.",
+      address: "Please enter your address.",
+      plan: "Please select a plan.",
+    },
+  },
+  contact: {
+    title: "Contact BHARATHI TRADERS",
+    subtitle: "Please review the plan information available on this website.",
+    phone: "Phone Number",
+    email: "Email Address",
+    address: "Business Address",
+    hours: "Business Hours",
+    detailsUnavailable: "No confirmed contact details are available at this time.",
+  },
+  footer: {
+    description:
+      "Clear information about weekly and monthly chit plans.",
+    quick: "Quick Links",
+    plans: "Our Plans",
+    contact: "Contact Information",
+    placeholder: "Business details will be added here.",
+    rights: "All rights reserved.",
+  },
+} as const;
