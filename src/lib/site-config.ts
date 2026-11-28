@@ -10,11 +10,11 @@ export const siteConfig = {
   description:
     "Clear information about weekly and monthly chit plans and public application submissions.",
   contact: {
-    confirmed: false,
-    phone: "",
-    email: "",
-    address: "",
-    businessHours: "",
+    confirmed: true,
+    phone: "8122116633",
+    email: "bharathyp@zohomail.in",
+    address: "Karur",
+    businessHours: "10 AM – 6 PM",
   },
   socialLinks: [],
 } as const;

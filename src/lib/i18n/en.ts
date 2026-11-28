@@ -7,6 +7,17 @@ export const en = {
     contact: "Contact Us",
     apply: "Apply Now",
     menu: "Open menu",
+    mainNavigation: "Main navigation",
+    languageSwitcher: "Language switcher",
+    mobileNavigation: "Mobile navigation",
+  },
+  planNames: {
+    weekly: "Ashta Lakshmi – Weekly Plan",
+    monthly: "Arupadai Murugan – Monthly Plan",
+  },
+  metadata: {
+    description:
+      "Explore BHARATHI TRADERS weekly and monthly chit plans, compare contribution details, and submit an application online.",
   },
   common: {
     view: "View Details",

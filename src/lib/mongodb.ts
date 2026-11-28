@@ -76,13 +76,26 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   try {
     await connectionPromise;
     return mongoose;
-  } catch {
-    if (connectionCache.connectionPromise === connectionPromise) {
-      connectionCache.connectionPromise = null;
-    }
-
-    throw new Error(
-      "MongoDB connection failed. Check the server environment and Atlas configuration.",
-    );
+  } catch (error) {
+  if (connectionCache.connectionPromise === connectionPromise) {
+    connectionCache.connectionPromise = null;
   }
+
+  console.error("MongoDB connection diagnostic:", {
+    name: error instanceof Error ? error.name : "Unknown",
+    message: error instanceof Error ? error.message : "Unknown error",
+    code:
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined,
+  });
+  console.error("Could not save public application.", {
+  error: error instanceof Error ? error.name : "Unknown",
+  message: error instanceof Error ? error.message : String(error),
+});
+
+  throw new Error(
+    "MongoDB connection failed. Check the server environment and Atlas configuration.",
+  );
+}
 }

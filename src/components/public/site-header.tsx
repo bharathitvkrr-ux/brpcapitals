@@ -62,7 +62,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="desktop-nav" aria-label="Main navigation">
+        <nav className="desktop-nav" aria-label={t.nav.mainNavigation}>
           {links.map(({ href, label }) => (
             <Link
               key={href}
@@ -76,7 +76,11 @@ export default function SiteHeader() {
         </nav>
 
         <div className="nav-actions">
-          <div className="language" role="group" aria-label="Language switcher">
+          <div
+            className="language"
+            role="group"
+            aria-label={t.nav.languageSwitcher}
+          >
             <button
               type="button"
               className={language === "en" ? "selected" : undefined}
@@ -84,9 +88,9 @@ export default function SiteHeader() {
               aria-pressed={language === "en"}
               onClick={() => setLanguage("en")}
             >
-              EN
+              English
             </button>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">|</span>
             <button
               type="button"
               className={language === "ta" ? "selected" : undefined}
@@ -133,7 +137,7 @@ export default function SiteHeader() {
         <nav
           className="mobile-nav"
           id="public-mobile-nav"
-          aria-label="Mobile navigation"
+          aria-label={t.nav.mobileNavigation}
         >
           {links.map(({ href, label }) => (
             <Link

@@ -299,10 +299,6 @@
     height: 36px;
   }
 
-  .public-site .language span {
-    display: none;
-  }
-
   .public-site .language button {
     padding: 5px;
   }

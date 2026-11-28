@@ -18,7 +18,7 @@ export default function PlanCard({ plan }: { plan: Plan }) {
     <article className="plan-card">
       <div className="plan-top">
         <span>{isWeekly ? t.form.weekly : t.form.monthly}</span>
-        <h3>{plan.name[language]}</h3>
+        <h3>{t.planNames[plan.category]}</h3>
         <div className="plan-price">
           {plan.amount}
           <small> / {period}</small>

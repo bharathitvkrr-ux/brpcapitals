@@ -9,6 +9,7 @@ import {
   isLanguagePreference,
   PUBLIC_LANGUAGE_COOKIE_NAME,
 } from "../../lib/i18n/language-cookie";
+import { getTranslations, type Language } from "../../lib/i18n";
 import { siteConfig } from "../../lib/site-config";
 import "./public-site.css";
 
@@ -26,17 +27,22 @@ const notoSansTamil = Noto_Sans_Tamil({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: siteConfig.brand.name,
-    template: `%s | ${siteConfig.brand.name}`,
-  },
-  description: siteConfig.description,
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getInitialLanguage();
+  const t = getTranslations(language);
+
+  return {
+    title: {
+      default: siteConfig.brand.name,
+      template: `%s | ${siteConfig.brand.name}`,
+    },
+    description: t.metadata.description,
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default function PublicLayout({
   children,
@@ -49,9 +55,7 @@ export default function PublicLayout({
 }
 
 async function PublicShell({ children }: Readonly<{ children: ReactNode }>) {
-  const cookieStore = await cookies();
-  const cookieValue = cookieStore.get(PUBLIC_LANGUAGE_COOKIE_NAME)?.value;
-  const initialLanguage = isLanguagePreference(cookieValue) ? cookieValue : "en";
+  const initialLanguage = await getInitialLanguage();
 
   return (
     <PublicLanguageProvider
@@ -63,4 +67,10 @@ async function PublicShell({ children }: Readonly<{ children: ReactNode }>) {
       <SiteFooter />
     </PublicLanguageProvider>
   );
+}
+
+async function getInitialLanguage(): Promise<Language> {
+  const cookieStore = await cookies();
+  const cookieValue = cookieStore.get(PUBLIC_LANGUAGE_COOKIE_NAME)?.value;
+  return isLanguagePreference(cookieValue) ? cookieValue : "en";
 }

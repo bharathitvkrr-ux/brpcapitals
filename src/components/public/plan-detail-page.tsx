@@ -23,15 +23,13 @@ export default function PlanDetailPage({ plan }: { plan: Plan }) {
             {isWeekly ? t.nav.weekly : t.nav.monthly}
           </Link>
           <span aria-hidden="true">/</span>
-          <b>{plan.name[language]}</b>
+          <b>{t.planNames[plan.category]}</b>
         </nav>
 
         <div className="details-grid">
           <div className="details-copy">
             <span className="eyebrow">{categoryName}</span>
-            <h1>
-              {plan.name[language]} {t.details.plan}
-            </h1>
+            <h1>{t.planNames[plan.category]}</h1>
             <p>{t.details.intro}</p>
             <div className="detail-actions">
               <Link
