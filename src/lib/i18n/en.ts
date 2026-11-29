@@ -11,9 +11,9 @@ export const en = {
     languageSwitcher: "Language switcher",
     mobileNavigation: "Mobile navigation",
   },
-  planNames: {
-    weekly: "Ashta Lakshmi – Weekly Plan",
-    monthly: "Arupadai Murugan – Monthly Plan",
+  planPrefixes: {
+    weekly: "Weekly",
+    monthly: "Monthly",
   },
   metadata: {
     description:
@@ -50,9 +50,9 @@ export const en = {
     plansTitle: "Explore Our Plans",
     plansText: "Compare contribution options and choose the schedule that works for you.",
     plansEyebrow: "Plans",
-    weeklyTitle: "Weekly Plans",
+    weeklyTitle: "Ashta Lakshmi – Weekly Plan",
     weeklyText: "Flexible weekly contribution options.",
-    monthlyTitle: "Monthly Plans",
+    monthlyTitle: "Arupadai Murugan – Monthly Plan",
     monthlyText: "Straightforward monthly contribution options.",
     allWeekly: "View All Weekly Plans",
     allMonthly: "View All Monthly Plans",

@@ -11,9 +11,9 @@ export const ta = {
     languageSwitcher: "மொழித் தேர்வு",
     mobileNavigation: "கைப்பேசி வழிசெலுத்தல்",
   },
-  planNames: {
-    weekly: "அஷ்டலட்சுமி – வாரத் திட்டம்",
-    monthly: "அறுபடை முருகன் – மாதத் திட்டம்",
+  planPrefixes: {
+    weekly: "வாராந்திர",
+    monthly: "மாதாந்திர",
   },
   metadata: {
     description:
@@ -50,9 +50,9 @@ export const ta = {
     plansTitle: "எங்கள் திட்டங்களைப் பாருங்கள்",
     plansText: "பங்களிப்பு விருப்பங்களை ஒப்பிட்டு உங்களுக்கு ஏற்ற அட்டவணையைத் தேர்ந்தெடுக்கவும்.",
     plansEyebrow: "திட்டங்கள்",
-    weeklyTitle: "வாராந்திர திட்டங்கள்",
+    weeklyTitle: "அஷ்டலட்சுமி – வாரத் திட்டம்",
     weeklyText: "நெகிழ்வான வாராந்திர பங்களிப்பு விருப்பங்கள்.",
-    monthlyTitle: "மாதாந்திர திட்டங்கள்",
+    monthlyTitle: "அறுபடை முருகன் – மாதத் திட்டம்",
     monthlyText: "எளிய மாதாந்திர பங்களிப்பு விருப்பங்கள்.",
     allWeekly: "அனைத்து வாராந்திர திட்டங்கள்",
     allMonthly: "அனைத்து மாதாந்திர திட்டங்கள்",

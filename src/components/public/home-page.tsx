@@ -95,7 +95,9 @@ function PlanCard({ plan }: { plan: Plan }) {
         <span>
           {plan.category === "weekly" ? t.form.weekly : t.form.monthly}
         </span>
-        <h3>{t.planNames[plan.category]}</h3>
+        <h3>
+          {t.planPrefixes[plan.category]} {plan.name[language]}
+        </h3>
         <div className="plan-price">
           {plan.amount}
           <small> / {period}</small>

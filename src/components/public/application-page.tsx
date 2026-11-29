@@ -257,7 +257,7 @@ export default function ApplicationPage({
               <span>{t.form.selectPlan}</span>
               <b>
                 {selectedPlan
-                  ? t.planNames[selectedPlan.category]
+                  ? `${t.planPrefixes[selectedPlan.category]} ${selectedPlan.name[language]}`
                   : t.form.choose}
               </b>
               {selectedPlan && (
@@ -453,7 +453,7 @@ export default function ApplicationPage({
                   <option value="">{t.form.choose}</option>
                   {availablePlans.map((plan) => (
                     <option key={plan.id} value={plan.id}>
-                      {t.planNames[plan.category]} — {plan.amount}
+                      {t.planPrefixes[plan.category]} {plan.name[language]} — {plan.amount}
                     </option>
                   ))}
                 </select>
