@@ -34,6 +34,28 @@ export async function GET(request: Request) {
   try {
     await connectToDatabase();
     const now = new Date();
+    const staleSendingBefore = new Date(now.getTime() - 15 * 60 * 1000);
+
+    for (const channel of ["email", "whatsapp"] as const) {
+      await ApplicationModel.updateMany(
+        {
+          [`notifications.${channel}.status`]: "SENDING",
+          [`notifications.${channel}.attemptedAt`]: {
+            $lte: staleSendingBefore,
+          },
+        },
+        {
+          $set: {
+            [`notifications.${channel}.status`]: "UNKNOWN",
+            [`notifications.${channel}.deliveredAt`]: null,
+            [`notifications.${channel}.lastError`]:
+              "NOTIFICATION_CLAIM_STALE_TIMEOUT",
+            [`notifications.${channel}.nextAttemptAt`]: null,
+          },
+        },
+      );
+    }
+
     const retryableApplicationConditions = ["email", "whatsapp"].flatMap(
       (channel) => [
         { [`notifications.${channel}.status`]: "NOT_ATTEMPTED" },

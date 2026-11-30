@@ -33,6 +33,59 @@ function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
 }
 
+function isValidApplicationId(value: string): boolean {
+  return /^BT-[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(
+    value,
+  );
+}
+
+export async function GET(request: Request) {
+  const applicationId =
+    new URL(request.url).searchParams.get("applicationId")?.trim() ?? "";
+
+  if (!isValidApplicationId(applicationId)) {
+    return NextResponse.json(
+      { error: "Invalid application reference." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    await connectToDatabase();
+    const application = await ApplicationModel.findOne({
+      applicationId,
+    })
+      .select({ applicationId: 1, status: 1, _id: 0 })
+      .lean();
+
+    if (!application) {
+      return NextResponse.json(
+        { error: "Application reference not found." },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({
+      applicationId: application.applicationId,
+      status: application.status,
+    });
+  } catch (error) {
+    console.error("Could not verify public application.", {
+      error:
+        typeof error === "object" &&
+        error !== null &&
+        "name" in error &&
+        typeof error.name === "string"
+          ? error.name
+          : "Unknown database error",
+    });
+    return NextResponse.json(
+      { error: "We could not verify the application right now." },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(request: Request) {
   let body: ApplicationRequest;
 
@@ -124,7 +177,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           applicationId: existing.applicationId,
-          status: "received",
+          status: existing.status,
           duplicate: true,
         },
         { status: 200 },
@@ -163,7 +216,7 @@ export async function POST(request: Request) {
           return NextResponse.json(
             {
               applicationId: existing.applicationId,
-              status: "received",
+              status: existing.status,
               duplicate: true,
             },
             { status: 200 },
@@ -207,7 +260,7 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       applicationId,
-      status: "received",
+      status: APPLICATION_STATUS,
       duplicate: false,
     },
     { status: 201 },

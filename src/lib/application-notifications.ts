@@ -102,6 +102,7 @@ export async function attemptApplicationNotification(
     result = {
       status: "FAILED",
       error: "APPLICATION_NOTIFICATION_DATA_INVALID",
+      retryable: false,
     };
   } else {
     const notificationDetails: ApplicationNotificationDetails = {
@@ -138,7 +139,9 @@ export async function attemptApplicationNotification(
   const attemptCount =
     claimed.notifications?.[channel]?.attemptCount ?? MAX_NOTIFICATION_ATTEMPTS;
   const retryAt =
-    result.status === "FAILED" && attemptCount < MAX_NOTIFICATION_ATTEMPTS
+    result.status === "FAILED" &&
+    result.retryable === true &&
+    attemptCount < MAX_NOTIFICATION_ATTEMPTS
       ? new Date(now.getTime() + getBackoffDelay(attemptCount))
       : null;
 

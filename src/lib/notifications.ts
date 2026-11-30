@@ -21,6 +21,7 @@ export type ApplicationNotificationDetails = {
 export type NotificationSendResult = {
   status: "SENT" | "FAILED" | "UNKNOWN";
   error?: string;
+  retryable?: boolean;
 };
 
 function getRequiredEnvironmentVariable(name: string): string {
@@ -58,7 +59,11 @@ export async function sendApplicationEmail(
     const host = getRequiredEnvironmentVariable("SMTP_HOST");
     const port = Number(getRequiredEnvironmentVariable("SMTP_PORT"));
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      return { status: "FAILED", error: "SMTP_CONFIGURATION_INVALID_PORT" };
+      return {
+        status: "FAILED",
+        error: "SMTP_CONFIGURATION_INVALID_PORT",
+        retryable: false,
+      };
     }
 
     const secure = process.env.SMTP_SECURE?.trim().toLowerCase() === "true";
@@ -102,7 +107,17 @@ export async function sendApplicationEmail(
   } catch (error) {
     const failureCode = getSmtpFailureCode(error);
     if (failureCode) {
-      return { status: "FAILED", error: failureCode };
+      const responseCode =
+        typeof error === "object" &&
+        error !== null &&
+        "responseCode" in error &&
+        typeof error.responseCode === "number"
+          ? error.responseCode
+          : undefined;
+      const retryable =
+        typeof responseCode === "number" &&
+        [421, 450, 451, 452].includes(responseCode);
+      return { status: "FAILED", error: failureCode, retryable };
     }
 
     return { status: "UNKNOWN", error: "SMTP_DELIVERY_OUTCOME_UNKNOWN" };
@@ -130,13 +145,18 @@ export async function sendApplicationWhatsapp(
       process.env.WHATSAPP_API_VERSION?.trim() || "v22.0";
 
     if (!/^[a-z0-9_]{1,512}$/.test(templateName)) {
-      return { status: "FAILED", error: "WHATSAPP_TEMPLATE_NAME_INVALID" };
+      return {
+        status: "FAILED",
+        error: "WHATSAPP_TEMPLATE_NAME_INVALID",
+        retryable: false,
+      };
     }
 
     if (!/^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(templateLanguage)) {
       return {
         status: "FAILED",
         error: "WHATSAPP_TEMPLATE_LANGUAGE_INVALID",
+        retryable: false,
       };
     }
 
@@ -144,11 +164,16 @@ export async function sendApplicationWhatsapp(
       return {
         status: "FAILED",
         error: "WHATSAPP_ADMIN_NUMBER_INVALID",
+        retryable: false,
       };
     }
 
     if (!/^v\d+\.\d+$/.test(apiVersion)) {
-      return { status: "FAILED", error: "WHATSAPP_API_VERSION_INVALID" };
+      return {
+        status: "FAILED",
+        error: "WHATSAPP_API_VERSION_INVALID",
+        retryable: false,
+      };
     }
 
     const response = await fetch(
@@ -211,6 +236,9 @@ export async function sendApplicationWhatsapp(
         error: hasProviderError
           ? `WHATSAPP_HTTP_${response.status}_CODE_${providerCode}`
           : `WHATSAPP_HTTP_${response.status}_OUTCOME_UNKNOWN`,
+        ...(hasProviderError
+          ? { retryable: response.status === 429 || response.status >= 500 }
+          : { retryable: false }),
       };
     }
 

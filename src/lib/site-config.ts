@@ -1,18 +1,18 @@
 export const siteConfig = {
   brand: {
-    name: "BHARATHI TRADERS",
+    name: "BRP",
     confirmed: false,
   },
   logo: {
     src: null,
-    alt: "BHARATHI TRADERS",
+    alt: "BRP",
   },
   description:
     "Clear information about weekly and monthly chit plans and public application submissions.",
   contact: {
     confirmed: true,
     phone: "8122116633",
-    email: "bharathyp@zohomail.in",
+    email: "brpcapitals@gmail.com",
     address: "Karur",
     businessHours: "10 AM – 6 PM",
   },

@@ -6,21 +6,14 @@ import { useState } from "react";
 import { getTranslations } from "../../lib/i18n";
 import { usePublicLanguage } from "./public-language-provider";
 import { siteConfig } from "../../lib/site-config";
+import Image from "next/image";
+import logo from "../../../public/logo.png"
 
 export default function SiteHeader() {
   const pathname = usePathname();
   const { language, setLanguage } = usePublicLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = getTranslations(language);
-  const brandWords = siteConfig.brand.name.trim().split(/\s+/);
-  const brandFirst = brandWords.shift() ?? "";
-  const brandRest = brandWords.join(" ");
-  const logoInitials = siteConfig.brand.name
-    .trim()
-    .split(/\s+/)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2);
 
   const links = [
     { href: "/", label: t.nav.home },
@@ -48,18 +41,12 @@ export default function SiteHeader() {
           aria-label={siteConfig.brand.name}
           onClick={closeMenu}
         >
-          <span className="brand-mark" aria-hidden="true">
-            {logoInitials}
-          </span>
-          <span>
-            {brandFirst}
-            {brandRest && (
-              <>
-                <br />
-                <b>{brandRest}</b>
-              </>
-            )}
-          </span>
+          <Image
+            src={logo}
+            alt={siteConfig.logo.alt}
+            width={1744}
+            height={901}
+          />
         </Link>
 
         <nav className="desktop-nav" aria-label={t.nav.mainNavigation}>

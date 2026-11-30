@@ -13,9 +13,6 @@ import {
 import { usePublicLanguage } from "./public-language-provider";
 import hero from "../../../public/hero.jpg"
 
-const heroImage =
-  "https://images.unsplash.com/photo-1697305593259-d96aa6ed0e14?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1200&h=1000";
-
 type HomeIconName = "arrow" | "shield" | "file" | "wallet" | "check";
 
 const iconPaths: Record<HomeIconName, ReactNode> = {

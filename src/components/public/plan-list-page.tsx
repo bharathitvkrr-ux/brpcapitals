@@ -30,7 +30,7 @@ export default function PlanListPage({
     : ["weekly", "monthly"];
   const pageTitle =
     category === "weekly"
-      ? t.list.weeklyTitle
+      ?  t.list.weeklyTitle
       : category === "monthly"
         ? t.list.monthlyTitle
         : t.home.plansTitle;
@@ -69,7 +69,7 @@ export default function PlanListPage({
                 (plan) => plan.category === planCategory,
               );
               const isWeekly = planCategory === "weekly";
-              const title = isWeekly ? t.home.weeklyTitle : t.home.monthlyTitle;
+              const title = isWeekly ?  t.home.weeklyTitle : t.home.monthlyTitle;
               const text = isWeekly ? t.home.weeklyText : t.home.monthlyText;
 
               return (

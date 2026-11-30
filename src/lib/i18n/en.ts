@@ -17,7 +17,7 @@ export const en = {
   },
   metadata: {
     description:
-      "Explore BHARATHI TRADERS weekly and monthly chit plans, compare contribution details, and submit an application online.",
+      "Explore BRP weekly and monthly chit plans, compare contribution details, and submit an application online.",
   },
   common: {
     view: "View Details",
@@ -37,22 +37,22 @@ export const en = {
     eyebrow: "Simple plans. Clear information.",
     title: "Choose the Right Chit Plan for Your Future",
     subtitle:
-      "Explore weekly and monthly chit plans from BHARATHI TRADERS. Compare contribution amounts and plan durations.",
+      "Explore weekly and monthly chit plans from BRP. Compare contribution amounts and plan durations.",
     reviewNote:
       "Submit an application to have our team review your plan enquiry.",
     heroImageAlt: "Indian women reviewing information together",
     heroImageTag: "Plans made clear",
     explore: "Explore Chit Plans",
     introEyebrow: "Welcome",
-    welcome: "Welcome to BHARATHI TRADERS",
+    welcome: "Welcome to BRP",
     intro:
       "We present weekly and monthly chit plan options so customers can compare contribution amounts, durations, and totals.",
     plansTitle: "Explore Our Plans",
     plansText: "Compare contribution options and choose the schedule that works for you.",
     plansEyebrow: "Plans",
-    weeklyTitle: "Ashta Lakshmi – Weekly Plan",
+    weeklyTitle: "Ashta Lakshmi Weekly Plan",
     weeklyText: "Flexible weekly contribution options.",
-    monthlyTitle: "Arupadai Murugan – Monthly Plan",
+    monthlyTitle: "Arupadai Murugan Monthly Plan",
     monthlyText: "Straightforward monthly contribution options.",
     allWeekly: "View All Weekly Plans",
     allMonthly: "View All Monthly Plans",
@@ -70,7 +70,7 @@ export const en = {
         "Enter your details, select a plan and send the application to our team.",
       ],
     ],
-    whyTitle: "Why BHARATHI TRADERS?",
+    whyTitle: "Why BRP ?",
     approachEyebrow: "Our approach",
     whyText:
       "We keep the journey straightforward, from understanding a plan to making an enquiry.",
@@ -90,11 +90,11 @@ export const en = {
     contactText: "Review the plan information available on this website.",
   },
   about: {
-    title: "About BHARATHI TRADERS",
+    title: "About BRP",
     subtitle: "A simple and welcoming way to explore weekly and monthly chit plan options.",
     business: "Our Business",
     businessText:
-      "BHARATHI TRADERS presents a selection of weekly and monthly chit plans for customers to review. Each plan clearly shows the contribution amount, duration, total contribution and advertised total so visitors can compare the available options.",
+      "BRP presents a selection of weekly and monthly chit plans for customers to review. Each plan clearly shows the contribution amount, duration, total contribution and advertised total so visitors can compare the available options.",
     approach: "Our Approach",
     focusEyebrow: "What matters to us",
     approachText:
@@ -118,9 +118,9 @@ export const en = {
       "For now, please review the plan details shown on this website.",
   },
   list: {
-    weeklyTitle: "Weekly Chit Plans",
+    weeklyTitle: "Ashta Lakshmi Weekly Chit Plans",
     weeklyText: "Explore our weekly contribution plans and compare the available options.",
-    monthlyTitle: "Monthly Chit Plans",
+    monthlyTitle: "Arupadai Murugan Monthly Chit Plans",
     monthlyText: "Explore our monthly contribution plans and compare the available options.",
   },
   details: {
@@ -173,6 +173,9 @@ export const en = {
     eyebrow: "Application Received",
     title: "Thank You",
     subtitle: "Your application was submitted successfully.",
+    loading: "Verifying your application...",
+    invalidReference:
+      "This application reference is invalid or could not be found.",
     message:
       "BHARATHI TRADERS has received your application. Keep the reference below for your records.",
     reference: "Application Reference",
