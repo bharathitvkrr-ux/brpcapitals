@@ -177,12 +177,12 @@ export const en = {
     invalidReference:
       "This application reference is invalid or could not be found.",
     message:
-      "BHARATHI TRADERS has received your application. Keep the reference below for your records.",
+      "BRP has received your application. Keep the reference below for your records.",
     reference: "Application Reference",
     back: "View Chit Plans",
   },
   contact: {
-    title: "Contact BHARATHI TRADERS",
+    title: "Contact BRP",
     subtitle: "Please review the plan information available on this website.",
     phone: "Phone Number",
     email: "Email Address",
