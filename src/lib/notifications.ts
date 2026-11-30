@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { getConfirmedContactDetails } from "./site-config";
 
 export type ApplicationNotificationDetails = {
   applicationId: string;
@@ -36,11 +37,9 @@ function getSmtpFailureCode(error: unknown): string | undefined {
   if (typeof error !== "object" || error === null) {
     return undefined;
   }
-
   if ("responseCode" in error && typeof error.responseCode === "number") {
     return `SMTP_RESPONSE_${error.responseCode}`;
   }
-
   if (
     "message" in error &&
     typeof error.message === "string" &&
@@ -48,8 +47,120 @@ function getSmtpFailureCode(error: unknown): string | undefined {
   ) {
     return "SMTP_CONFIGURATION_MISSING";
   }
-
   return undefined;
+}
+
+function escapeHtml(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function buildApplicationEmailHtml(
+  details: ApplicationNotificationDetails,
+): string {
+  const applicationId = escapeHtml(details.applicationId);
+  const name = escapeHtml(details.applicant.name);
+  const email = escapeHtml(details.applicant.email);
+  const phone = escapeHtml(details.applicant.phone);
+  const address = escapeHtml(details.applicant.address);
+  const planId = escapeHtml(details.plan.id);
+  const planNameEn = escapeHtml(details.plan.name.en);
+  const planNameTa = escapeHtml(details.plan.name.ta);
+  const amount = escapeHtml(details.plan.amount);
+  const durationEn = escapeHtml(details.plan.duration.en);
+  const durationTa = escapeHtml(details.plan.duration.ta);
+  const total = escapeHtml(details.plan.total);
+  const advertised = escapeHtml(details.plan.advertised);
+  const contact = getConfirmedContactDetails();
+
+  const contactLines = [
+    contact.phone
+      ? `<tr><td style="padding:3px 8px;color:#6b716b;font-size:12px;line-height:18px;">Phone: ${escapeHtml(contact.phone)}</td></tr>`
+      : "",
+    contact.email
+      ? `<tr><td style="padding:3px 8px;color:#6b716b;font-size:12px;line-height:18px;">Email: ${escapeHtml(contact.email)}</td></tr>`
+      : "",
+    contact.address
+      ? `<tr><td style="padding:3px 8px;color:#6b716b;font-size:12px;line-height:18px;">Address: ${escapeHtml(contact.address)}</td></tr>`
+      : "",
+    contact.businessHours
+      ? `<tr><td style="padding:3px 8px;color:#6b716b;font-size:12px;line-height:18px;">Business hours: ${escapeHtml(contact.businessHours)}</td></tr>`
+      : "",
+  ].join("");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>New Application Received</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f0e4;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#f4f0e4;">
+    <tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;">
+        <tr><td style="background-color:#174b38;border-bottom:4px solid #c5a66a;padding:24px 28px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr><td style="color:#ffffff;font-size:28px;line-height:34px;font-weight:700;">BRP</td></tr>
+            <tr><td style="padding-top:4px;color:#ffffff;font-size:14px;line-height:20px;">New application notification</td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:24px 0;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e6e2d8;border-radius:8px;">
+            <tr><td style="padding:28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr><td style="color:#174b38;font-size:24px;line-height:30px;font-weight:700;">New Application Received</td></tr>
+                <tr><td style="padding-top:14px;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f0e4;border-left:4px solid #c5a66a;">
+                    <tr><td style="padding:14px 16px;">
+                      <span style="display:block;color:#6b716b;font-size:12px;line-height:16px;text-transform:uppercase;">Application ID</span>
+                      <span style="display:block;padding-top:4px;color:#174b38;font-size:16px;line-height:22px;font-weight:700;word-break:break-all;">${applicationId}</span>
+                    </td></tr>
+                  </table>
+                </td></tr>
+                <tr><td style="padding-top:24px;color:#252a26;font-size:17px;line-height:22px;font-weight:700;">Applicant Details</td></tr>
+                <tr><td style="padding-top:10px;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e6e2d8;">
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;">Name</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;">${name}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Email</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${email}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Phone</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${phone}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Address</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${address}</td></tr>
+                  </table>
+                </td></tr>
+                <tr><td style="padding-top:24px;color:#252a26;font-size:17px;line-height:22px;font-weight:700;">Selected Chit Plan</td></tr>
+                <tr><td style="padding-top:10px;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e6e2d8;">
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;">Plan</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;">${planNameEn}<br><span style="color:#6b716b;">${planNameTa}</span></td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Plan ID</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${planId}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Amount</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${amount}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Duration</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${durationEn}<br><span style="color:#6b716b;">${durationTa}</span></td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Total</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${total}</td></tr>
+                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Advertised Total</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${advertised}</td></tr>
+                  </table>
+                </td></tr>
+              </table>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:0 8px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+            <tr><td align="center" style="color:#252a26;font-size:13px;line-height:18px;font-weight:700;">BRP</td></tr>
+            ${contactLines}
+          </table>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
 }
 
 export async function sendApplicationEmail(
@@ -87,7 +198,7 @@ export async function sendApplicationEmail(
       to: adminEmail,
       subject: `New chit application ${details.applicationId}`,
       text: [
-        "A new BHARATHI TRADERS application was submitted.",
+        "A new BRP application was submitted.",
         "",
         `Application ID: ${details.applicationId}`,
         `Name: ${details.applicant.name}`,
@@ -101,6 +212,7 @@ export async function sendApplicationEmail(
         `Total: ${details.plan.total}`,
         `Advertised Total: ${details.plan.advertised}`,
       ].join("\n"),
+      html: buildApplicationEmailHtml(details),
     });
 
     return { status: "SENT" };
