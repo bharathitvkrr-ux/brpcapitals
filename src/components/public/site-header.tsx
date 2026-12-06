@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { getTranslations } from "../../lib/i18n";
+import { isSchemeLandingPath } from "../../lib/public-routes";
 import { usePublicLanguage } from "./public-language-provider";
 import { siteConfig } from "../../lib/site-config";
 import Image from "next/image";
@@ -14,12 +15,15 @@ export default function SiteHeader() {
   const { language, setLanguage } = usePublicLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = getTranslations(language);
+  const isSchemeLanding = isSchemeLandingPath(pathname);
 
   const links = [
     { href: "/", label: t.nav.home },
     { href: "/about", label: t.nav.about },
     { href: "/plans/weekly", label: t.nav.weekly },
     { href: "/plans/monthly", label: t.nav.monthly },
+    { href: "/kulukal", label: t.nav.kulukal },
+    { href: "/chit-schemes", label: t.nav.chitSchemes },
     { href: "/contact", label: t.nav.contact },
   ];
 
@@ -33,7 +37,11 @@ export default function SiteHeader() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="site-header">
+    <header
+      className={
+        isSchemeLanding ? "site-header site-header--scheme-page" : "site-header"
+      }
+    >
       <div className="container nav-wrap">
         <Link
           className="brand"
@@ -88,9 +96,15 @@ export default function SiteHeader() {
               தமிழ்
             </button>
           </div>
-          <Link className="btn btn-primary header-apply" href="/apply">
-            {t.nav.apply}
-          </Link>
+          {isSchemeLanding ? (
+            <span className="header-apply-notice">
+              {t.schemePages.shared.applicationsComingSoon}
+            </span>
+          ) : (
+            <Link className="btn btn-primary header-apply" href="/apply">
+              {t.nav.apply}
+            </Link>
+          )}
           <button
             className="menu-btn"
             type="button"
@@ -137,9 +151,15 @@ export default function SiteHeader() {
               {label}
             </Link>
           ))}
-          <Link href="/apply" onClick={closeMenu}>
-            {t.nav.apply}
-          </Link>
+          {isSchemeLanding ? (
+            <span className="mobile-nav-apply-notice">
+              {t.schemePages.shared.applicationsComingSoon}
+            </span>
+          ) : (
+            <Link href="/apply" onClick={closeMenu}>
+              {t.nav.apply}
+            </Link>
+          )}
         </nav>
       )}
     </header>

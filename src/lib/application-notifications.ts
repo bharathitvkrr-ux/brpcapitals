@@ -10,6 +10,21 @@ import {
 
 export type NotificationChannel = "email" | "whatsapp";
 
+export function isApplicationNotificationChannelApplicable(
+  applicationType: unknown,
+  channel: NotificationChannel,
+): boolean {
+  return applicationType !== "scheme" || channel !== "whatsapp";
+}
+
+export function getApplicationNotificationChannels(
+  applicationType: unknown,
+): NotificationChannel[] {
+  return (["email", "whatsapp"] as const).filter((channel) =>
+    isApplicationNotificationChannelApplicable(applicationType, channel),
+  );
+}
+
 export const MAX_NOTIFICATION_ATTEMPTS = 8;
 const INITIAL_RETRY_DELAY_MS = 60_000;
 const MAX_RETRY_DELAY_MS = 6 * 60 * 60 * 1000;
@@ -44,6 +59,15 @@ export async function attemptApplicationNotification(
   channel: NotificationChannel,
   retry: boolean,
 ): Promise<boolean> {
+  if (
+    !isApplicationNotificationChannelApplicable(
+      application.applicationType,
+      channel,
+    )
+  ) {
+    return false;
+  }
+
   const now = new Date();
   const statusPath = `notifications.${channel}.status`;
   const nextAttemptPath = `notifications.${channel}.nextAttemptAt`;
@@ -91,33 +115,44 @@ export async function attemptApplicationNotification(
 
   let result: NotificationSendResult;
   const applicant = application.applicant;
-  const plan = application.selectedPlan;
-  if (
-    !applicant ||
-    !plan?.name?.en ||
-    !plan.name.ta ||
-    !plan.duration?.en ||
-    !plan.duration.ta
-  ) {
+  let notificationDetails: ApplicationNotificationDetails | undefined;
+
+  if (applicant && application.applicationType === "scheme") {
+    const scheme = application.selectedScheme;
+    if (scheme?.name?.en && scheme.name.ta) {
+      notificationDetails = {
+        applicationId: application.applicationId,
+        applicant,
+        applicationType: "scheme",
+        scheme,
+      };
+    }
+  } else if (applicant) {
+    const plan = application.selectedPlan;
+    if (plan?.name?.en && plan.name.ta && plan.duration?.en && plan.duration.ta) {
+      notificationDetails = {
+        applicationId: application.applicationId,
+        applicant,
+        applicationType: "plan",
+        plan: {
+          id: plan.id,
+          name: { en: plan.name.en, ta: plan.name.ta },
+          amount: plan.amount,
+          duration: { en: plan.duration.en, ta: plan.duration.ta },
+          total: plan.total,
+          advertised: plan.advertised,
+        },
+      };
+    }
+  }
+
+  if (!notificationDetails) {
     result = {
       status: "FAILED",
       error: "APPLICATION_NOTIFICATION_DATA_INVALID",
       retryable: false,
     };
   } else {
-    const notificationDetails: ApplicationNotificationDetails = {
-      applicationId: application.applicationId,
-      applicant,
-      plan: {
-        id: plan.id,
-        name: { en: plan.name.en, ta: plan.name.ta },
-        amount: plan.amount,
-        duration: { en: plan.duration.en, ta: plan.duration.ta },
-        total: plan.total,
-        advertised: plan.advertised,
-      },
-    };
-
     try {
       result =
         channel === "email"

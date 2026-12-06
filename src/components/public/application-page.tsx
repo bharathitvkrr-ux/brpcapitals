@@ -5,6 +5,7 @@ import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { plans } from "../../features/plans/data/plans.static";
 import type { Plan, PlanCategory } from "../../features/plans/types";
+import type { Scheme } from "../../features/schemes/types";
 import { getTranslations } from "../../lib/i18n";
 import { usePublicLanguage } from "./public-language-provider";
 import PageHero from "./page-hero";
@@ -17,7 +18,7 @@ type ApplicationValues = {
   address: string;
 };
 
-type ApplicationFieldName = keyof ApplicationValues | "plan";
+type ApplicationFieldName = keyof ApplicationValues | "plan" | "scheme";
 
 function ApplicationField({
   id,
@@ -54,8 +55,10 @@ function ApplicationField({
 
 export default function ApplicationPage({
   initialPlan,
+  initialScheme,
 }: {
   initialPlan?: Plan;
+  initialScheme?: Scheme;
 }) {
   const { language } = usePublicLanguage();
   const router = useRouter();
@@ -84,6 +87,7 @@ export default function ApplicationPage({
 
   const availablePlans = plans.filter((plan) => plan.category === category);
   const selectedPlan = availablePlans.find((plan) => plan.id === planId);
+  const selectedScheme = initialScheme;
 
   const validate = (field: ApplicationFieldName) => {
     switch (field) {
@@ -108,6 +112,8 @@ export default function ApplicationPage({
           : t.form.errors.address;
       case "plan":
         return selectedPlan ? undefined : t.form.errors.plan;
+      case "scheme":
+        return selectedScheme ? undefined : t.form.errors.scheme;
     }
   };
 
@@ -136,7 +142,7 @@ export default function ApplicationPage({
       email: true,
       phone: true,
       address: true,
-      plan: true,
+      [selectedScheme ? "scheme" : "plan"]: true,
     });
 
     const hasErrors =
@@ -144,9 +150,18 @@ export default function ApplicationPage({
       Boolean(validate("email")) ||
       Boolean(validate("phone")) ||
       Boolean(validate("address")) ||
-      Boolean(validate("plan"));
+      Boolean(validate(selectedScheme ? "scheme" : "plan"));
 
-    if (hasErrors || !selectedPlan) {
+    const selectionPayload = selectedScheme
+      ? {
+          applicationType: "scheme" as const,
+          schemeId: selectedScheme.id,
+        }
+      : selectedPlan
+        ? { planId: selectedPlan.id }
+        : undefined;
+
+    if (hasErrors || !selectionPayload) {
       return;
     }
 
@@ -174,7 +189,7 @@ export default function ApplicationPage({
           email: values.email,
           phone: values.phone,
           address: values.address,
-          planId: selectedPlan.id,
+          ...selectionPayload,
           companyWebsite: honeypotRef.current?.value ?? "",
         }),
       });
@@ -193,7 +208,8 @@ export default function ApplicationPage({
                 field === "email" ||
                 field === "phone" ||
                 field === "address" ||
-                field === "plan",
+                field === "plan" ||
+                field === "scheme",
             )
           : [];
 
@@ -239,6 +255,13 @@ export default function ApplicationPage({
   const phoneError = errorFor("phone");
   const addressError = errorFor("address");
   const planError = errorFor("plan");
+  const schemeError = errorFor("scheme");
+  const selectedSchemeDetails =
+    selectedScheme?.type === "kulukal"
+      ? `${selectedScheme.weeklyPayment} · ${selectedScheme.durationWeeks} ${t.schemePages.shared.weeks}`
+      : selectedScheme?.monthlyPayment && selectedScheme.durationMonths
+        ? `${selectedScheme.monthlyPayment} · ${selectedScheme.durationMonths} ${t.schemePages.shared.months}`
+        : undefined;
 
   return (
     <main className="application-page">
@@ -256,10 +279,13 @@ export default function ApplicationPage({
             <div className="selected-plan">
               <span>{t.form.selectPlan}</span>
               <b>
-                {selectedPlan
-                  ? `${t.planPrefixes[selectedPlan.category]} ${selectedPlan.name[language]}`
-                  : t.form.choose}
+                {selectedScheme
+                  ? selectedScheme.name[language]
+                  : selectedPlan
+                    ? `${t.planPrefixes[selectedPlan.category]} ${selectedPlan.name[language]}`
+                    : t.form.choose}
               </b>
+              {selectedSchemeDetails && <small>{selectedSchemeDetails}</small>}
               {selectedPlan && (
                 <small>
                   {selectedPlan.amount} · {selectedPlan.duration[language]}
@@ -381,83 +407,107 @@ export default function ApplicationPage({
                 />
               </ApplicationField>
 
-              <div className="application-field">
-                <span id="application-category-label">
-                  {t.form.category}
-                  <em aria-hidden="true">*</em>
-                </span>
-                <div
-                  className="application-segmented"
-                  role="group"
-                  aria-labelledby="application-category-label"
+              {selectedScheme ? (
+                <ApplicationField
+                  id="application-scheme"
+                  label={t.form.selectScheme}
+                  error={schemeError}
                 >
-                  <button
-                    type="button"
-                    className={category === "weekly" ? "selected" : ""}
-                    aria-pressed={category === "weekly"}
-                    onClick={() => {
-                      if (category !== "weekly") {
-                        setCategory("weekly");
-                        setPlanId("");
-                        setServerFieldErrors((current) => ({
-                          ...current,
-                          plan: undefined,
-                        }));
-                      }
-                    }}
-                  >
-                    {t.form.weekly}
-                  </button>
-                  <button
-                    type="button"
-                    className={category === "monthly" ? "selected" : ""}
-                    aria-pressed={category === "monthly"}
-                    onClick={() => {
-                      if (category !== "monthly") {
-                        setCategory("monthly");
-                        setPlanId("");
-                        setServerFieldErrors((current) => ({
-                          ...current,
-                          plan: undefined,
-                        }));
-                      }
-                    }}
-                  >
-                    {t.form.monthly}
-                  </button>
-                </div>
-              </div>
+                  <input
+                    id="application-scheme"
+                    type="text"
+                    value={selectedScheme.name[language]}
+                    readOnly
+                    aria-readonly="true"
+                    aria-invalid={Boolean(schemeError)}
+                    aria-describedby={
+                      schemeError ? "application-scheme-error" : undefined
+                    }
+                    onBlur={() => markTouched("scheme")}
+                  />
+                </ApplicationField>
+              ) : (
+                <>
+                  <div className="application-field">
+                    <span id="application-category-label">
+                      {t.form.category}
+                      <em aria-hidden="true">*</em>
+                    </span>
+                    <div
+                      className="application-segmented"
+                      role="group"
+                      aria-labelledby="application-category-label"
+                    >
+                      <button
+                        type="button"
+                        className={category === "weekly" ? "selected" : ""}
+                        aria-pressed={category === "weekly"}
+                        onClick={() => {
+                          if (category !== "weekly") {
+                            setCategory("weekly");
+                            setPlanId("");
+                            setServerFieldErrors((current) => ({
+                              ...current,
+                              plan: undefined,
+                            }));
+                          }
+                        }}
+                      >
+                        {t.form.weekly}
+                      </button>
+                      <button
+                        type="button"
+                        className={category === "monthly" ? "selected" : ""}
+                        aria-pressed={category === "monthly"}
+                        onClick={() => {
+                          if (category !== "monthly") {
+                            setCategory("monthly");
+                            setPlanId("");
+                            setServerFieldErrors((current) => ({
+                              ...current,
+                              plan: undefined,
+                            }));
+                          }
+                        }}
+                      >
+                        {t.form.monthly}
+                      </button>
+                    </div>
+                  </div>
 
-              <ApplicationField
-                id="application-plan"
-                label={t.form.selectPlan}
-                error={planError}
-              >
-                <select
-                  id="application-plan"
-                  required
-                  aria-invalid={Boolean(planError)}
-                  aria-describedby={
-                    planError ? "application-plan-error" : undefined
-                  }
-                  value={planId}
-                  onChange={(event) => {
-                    setPlanId(event.target.value);
-                    setServerFieldErrors((current) => ({
-                      ...current,
-                      plan: undefined,
-                    }));
-                  }}
-                  onBlur={() => markTouched("plan")}
-                >
-                  <option value="">{t.form.choose}</option>
-                  {availablePlans.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {t.planPrefixes[plan.category]} {plan.name[language]} — {plan.amount}
-                    </option>
-                  ))}
-                </select>
-              </ApplicationField>
+                  <ApplicationField
+                    id="application-plan"
+                    label={t.form.selectPlan}
+                    error={planError}
+                  >
+                    <select
+                      id="application-plan"
+                      required
+                      aria-invalid={Boolean(planError)}
+                      aria-describedby={
+                        planError ? "application-plan-error" : undefined
+                      }
+                      value={planId}
+                      onChange={(event) => {
+                        setPlanId(event.target.value);
+                        setServerFieldErrors((current) => ({
+                          ...current,
+                          plan: undefined,
+                        }));
+                      }}
+                      onBlur={() => markTouched("plan")}
+                    >
+                      <option value="">{t.form.choose}</option>
+                      {availablePlans.map((plan) => (
+                        <option key={plan.id} value={plan.id}>
+                          {t.planPrefixes[plan.category]} {plan.name[language]} —{" "}
+                          {plan.amount}
+                        </option>
+                      ))}
+                    </select>
+                  </ApplicationField>
+                </>
+              )}
             </div>
             {submitError && (
               <p className="application-submit-error" role="alert">

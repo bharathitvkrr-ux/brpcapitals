@@ -4,6 +4,8 @@ export const en = {
     about: "About Us",
     weekly: "Weekly Plans",
     monthly: "Monthly Plans",
+    kulukal: "Kulukal",
+    chitSchemes: "Chit Schemes",
     contact: "Contact Us",
     apply: "Apply Now",
     menu: "Open menu",
@@ -18,6 +20,47 @@ export const en = {
   metadata: {
     description:
       "Explore BRP weekly and monthly chit plans, compare contribution details, and submit an application online.",
+  },
+  schemePages: {
+    shared: {
+      comingSoon: "Coming Soon",
+      applicationComingSoon: "Applications will be available in Stage 2.",
+      applicationsComingSoon: "Scheme applications are available now",
+      weeks: "weeks",
+      months: "months",
+    },
+    kulukal: {
+      metaTitle: "Kulukal Schemes",
+      metaDescription:
+        "Explore BRP's ₹250 and ₹500 Kulukal schemes, each with a 48-week duration and clearly stated weekly payments and winner benefits.",
+      eyebrow: "Kulukal",
+      title: "BRP Kulukal Schemes",
+      intro:
+        "Compare the two BRP Kulukal schemes and review their stated payment and prize details.",
+      duration: "Duration",
+      weeklyPayment: "Weekly payment",
+      eligibleWinner: "Eligible winner",
+      giftBoxOr: "Gift box or",
+      prizeMoney: "prize money",
+      festivalWinner: "Festival winner",
+      plusFullAmountPaidBack: "plus the full amount paid back",
+    },
+    chit: {
+      metaTitle: "Chit Schemes",
+      metaDescription:
+        "Explore BRP's ₹1 lakh, ₹2 lakh and ₹5 lakh chit schemes. Review the confirmed ₹1 lakh payment details and information marked Coming Soon.",
+      eyebrow: "Chit Schemes",
+      title: "BRP Chit Schemes",
+      intro:
+        "Review confirmed information for each BRP scheme. Details not yet available are clearly marked Coming Soon.",
+      monthlyPayment: "Monthly payment",
+      duration: "Duration",
+      monthWiseSchedule:
+        "Month-wise payment, dividend and prize-money schedule",
+      paymentSchedule: "Payment schedule",
+      dividendDetails: "Dividend details",
+      prizeDetails: "Prize details",
+    },
   },
   common: {
     view: "View Details",
@@ -141,13 +184,14 @@ export const en = {
     subtitle:
       "Enter your details, select a plan and submit the application for review.",
     submissionNotice:
-      "Your application will be securely saved and sent to the BHARATHI TRADERS team for review. Aadhaar is not collected.",
+      "Your application will be securely saved and sent to the BRP team for review. Aadhaar is not collected.",
     fullName: "Full Name",
     email: "Email Address",
     phone: "Phone Number",
     address: "Address",
     category: "Plan Category",
     selectPlan: "Select Plan",
+    selectScheme: "Selected Scheme",
     weekly: "Weekly",
     monthly: "Monthly",
     choose: "Choose a plan",
@@ -163,6 +207,7 @@ export const en = {
       phone: "Please enter a valid 10-digit Indian mobile number.",
       address: "Please enter your address.",
       plan: "Please select a plan.",
+      scheme: "Please select a valid scheme.",
     },
     submit: "Submit Application",
     submitting: "Submitting...",
@@ -180,6 +225,8 @@ export const en = {
       "BRP has received your application. Keep the reference below for your records.",
     reference: "Application Reference",
     back: "View Chit Plans",
+    backToKulukal: "Back to Kulukal Schemes",
+    backToChitSchemes: "Back to Chit Schemes",
   },
   contact: {
     title: "Contact BRP",

@@ -7,8 +7,15 @@ import {
   APPLICATION_STATUS,
   type ApplicationDocument,
 } from "../../../models/Application";
-import { plans } from "../../../features/plans/data/plans.static";
-import { attemptApplicationNotification } from "../../../lib/application-notifications";
+import {
+  createSchemeSnapshot,
+  resolveApplicationSelection,
+} from "../../../lib/application-selection";
+import { resolveApplicationReturnPath } from "../../../lib/application-return-path";
+import {
+  getApplicationNotificationChannels,
+  attemptApplicationNotification,
+} from "../../../lib/application-notifications";
 
 type ApplicationRequest = {
   submissionKey?: unknown;
@@ -16,7 +23,9 @@ type ApplicationRequest = {
   email?: unknown;
   phone?: unknown;
   address?: unknown;
+  applicationType?: unknown;
   planId?: unknown;
+  schemeId?: unknown;
   companyWebsite?: unknown;
 };
 
@@ -55,7 +64,13 @@ export async function GET(request: Request) {
     const application = await ApplicationModel.findOne({
       applicationId,
     })
-      .select({ applicationId: 1, status: 1, _id: 0 })
+      .select({
+        applicationId: 1,
+        status: 1,
+        applicationType: 1,
+        "selectedScheme.type": 1,
+        _id: 0,
+      })
       .lean();
 
     if (!application) {
@@ -65,9 +80,24 @@ export async function GET(request: Request) {
       );
     }
 
+    const returnPath = resolveApplicationReturnPath(
+      application.applicationType,
+      application.selectedScheme?.type,
+    );
+    if (!returnPath) {
+      console.error("Stored application has no valid return destination.", {
+        applicationId,
+      });
+      return NextResponse.json(
+        { error: "We could not verify the application right now." },
+        { status: 500 },
+      );
+    }
+
     return NextResponse.json({
       applicationId: application.applicationId,
       status: application.status,
+      returnPath,
     });
   } catch (error) {
     console.error("Could not verify public application.", {
@@ -121,8 +151,6 @@ export async function POST(request: Request) {
     typeof body.phone === "string" ? body.phone.trim().replace(/\D/g, "") : "";
   const address =
     typeof body.address === "string" ? body.address.trim() : "";
-  const planId =
-    typeof body.planId === "string" ? body.planId.trim() : "";
 
   if (!isValidSubmissionKey(submissionKey)) {
     return NextResponse.json(
@@ -146,12 +174,12 @@ export async function POST(request: Request) {
     fieldErrors.push("address");
   }
 
-  const selectedPlan = plans.find((plan) => plan.id === planId);
-  if (!selectedPlan) {
-    fieldErrors.push("plan");
+  const selectionResult = resolveApplicationSelection(body);
+  if ("fieldError" in selectionResult) {
+    fieldErrors.push(selectionResult.fieldError);
   }
 
-  if (fieldErrors.length > 0 || !selectedPlan) {
+  if (fieldErrors.length > 0 || !("selection" in selectionResult)) {
     if (fieldErrors.length === 0) {
       fieldErrors.push("plan");
     }
@@ -164,6 +192,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  const selection = selectionResult.selection;
 
   let savedApplication: HydratedDocument<ApplicationDocument>;
   try {
@@ -188,15 +218,23 @@ export async function POST(request: Request) {
       applicationId: `BT-${randomUUID().toUpperCase()}`,
       submissionKey,
       applicant: { name, email, phone, address },
-      selectedPlan: {
-        id: selectedPlan.id,
-        category: selectedPlan.category,
-        name: selectedPlan.name,
-        amount: selectedPlan.amount,
-        duration: selectedPlan.duration,
-        total: selectedPlan.total,
-        advertised: selectedPlan.advertised,
-      },
+      applicationType: selection.type,
+      ...(selection.type === "plan"
+        ? {
+            selectedPlan: {
+              id: selection.plan.id,
+              category: selection.plan.category,
+              name: selection.plan.name,
+              amount: selection.plan.amount,
+              duration: selection.plan.duration,
+              total: selection.plan.total,
+              advertised: selection.plan.advertised,
+            },
+          }
+        : { selectedScheme: createSchemeSnapshot(selection.scheme) }),
+      ...(selection.type === "scheme"
+        ? { notifications: { whatsapp: { status: "NOT_APPLICABLE" } } }
+        : {}),
       status: APPLICATION_STATUS,
       submittedAt: new Date(),
     });
@@ -243,16 +281,20 @@ export async function POST(request: Request) {
   }
 
   const applicationId = savedApplication.applicationId;
-  const notificationAttempts = await Promise.allSettled([
-    attemptApplicationNotification(savedApplication, "email", false),
-    attemptApplicationNotification(savedApplication, "whatsapp", false),
-  ]);
+  const notificationChannels = getApplicationNotificationChannels(
+    selection.type,
+  );
+  const notificationAttempts = await Promise.allSettled(
+    notificationChannels.map((channel) =>
+      attemptApplicationNotification(savedApplication, channel, false),
+    ),
+  );
 
   for (const [index, result] of notificationAttempts.entries()) {
     if (result.status === "rejected") {
       console.error("Application notification processing failed.", {
         applicationId,
-        channel: index === 0 ? "email" : "whatsapp",
+        channel: notificationChannels[index],
       });
     }
   }

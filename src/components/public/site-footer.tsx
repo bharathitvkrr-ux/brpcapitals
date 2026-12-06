@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { getTranslations } from "../../lib/i18n";
+import { isSchemeLandingPath } from "../../lib/public-routes";
 import { usePublicLanguage } from "./public-language-provider";
 import { getConfirmedContactDetails, siteConfig } from "../../lib/site-config";
 
 export default function SiteFooter() {
+  const pathname = usePathname();
   const { language } = usePublicLanguage();
   const t = getTranslations(language);
+  const isSchemeLanding = isSchemeLandingPath(pathname);
   const contact = getConfirmedContactDetails();
   const hasContactDetails = Object.keys(contact).length > 0;
 
@@ -28,7 +32,15 @@ export default function SiteFooter() {
           <h3>{t.footer.plans}</h3>
           <Link href="/plans/weekly">{t.nav.weekly}</Link>
           <Link href="/plans/monthly">{t.nav.monthly}</Link>
-          <Link href="/apply">{t.nav.apply}</Link>
+          <Link href="/kulukal">{t.nav.kulukal}</Link>
+          <Link href="/chit-schemes">{t.nav.chitSchemes}</Link>
+          {isSchemeLanding ? (
+            <span className="footer-apply-notice">
+              {t.schemePages.shared.applicationsComingSoon}
+            </span>
+          ) : (
+            <Link href="/apply">{t.nav.apply}</Link>
+          )}
         </div>
         <div>
           <h3>{t.footer.contact}</h3>

@@ -6,7 +6,14 @@ const notificationSchema = new Schema(
   {
     status: {
       type: String,
-      enum: ["NOT_ATTEMPTED", "SENDING", "SENT", "FAILED", "UNKNOWN"],
+      enum: [
+        "NOT_ATTEMPTED",
+        "SENDING",
+        "SENT",
+        "FAILED",
+        "UNKNOWN",
+        "NOT_APPLICABLE",
+      ],
       default: "NOT_ATTEMPTED",
       required: true,
     },
@@ -15,6 +22,91 @@ const notificationSchema = new Schema(
     lastError: { type: String, default: null, maxlength: 500 },
     attemptCount: { type: Number, default: 0, min: 0, required: true },
     nextAttemptAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
+const schemeRewardOptionSchema = new Schema(
+  {
+    kind: { type: String, enum: ["giftBox", "prizeMoney"], required: true },
+    amount: { type: String },
+  },
+  { _id: false },
+);
+
+const schemePendingDetailSchema = new Schema(
+  {
+    id: {
+      type: String,
+      enum: [
+        "monthWiseSchedule",
+        "paymentSchedule",
+        "duration",
+        "dividendDetails",
+        "prizeDetails",
+      ],
+      required: true,
+    },
+    includes: {
+      type: [String],
+      enum: ["paymentSchedule", "dividendDetails", "prizeMoneySchedule"],
+      default: undefined,
+    },
+  },
+  { _id: false },
+);
+
+const festivalWinnerRewardSchema = new Schema(
+  {
+    prizeMoney: { type: String, required: true },
+    fullAmountPaidBack: { type: Boolean, required: true },
+  },
+  { _id: false },
+);
+
+const selectedPlanSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    category: { type: String, enum: ["weekly", "monthly"], required: true },
+    name: {
+      en: { type: String, required: true },
+      ta: { type: String, required: true },
+    },
+    amount: { type: String, required: true },
+    duration: {
+      en: { type: String, required: true },
+      ta: { type: String, required: true },
+    },
+    total: { type: String, required: true },
+    advertised: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const selectedSchemeSchema = new Schema(
+  {
+    id: { type: String, required: true, maxlength: 64 },
+    type: { type: String, enum: ["kulukal", "chit"], required: true },
+    name: {
+      en: { type: String, required: true },
+      ta: { type: String, required: true },
+    },
+    durationWeeks: { type: Number, min: 1 },
+    weeklyPayment: { type: String },
+    eligibleWinnerRewardOptions: {
+      type: [schemeRewardOptionSchema],
+      default: undefined,
+    },
+    festivalWinnerReward: {
+      type: festivalWinnerRewardSchema,
+      default: undefined,
+    },
+    monthlyPayment: { type: String },
+    durationMonths: { type: Number, min: 1 },
+    pendingDetails: {
+      type: [schemePendingDetailSchema],
+      default: undefined,
+    },
   },
   { _id: false },
 );
@@ -70,20 +162,21 @@ const applicationSchema = new Schema(
         maxlength: 500,
       },
     },
+    applicationType: {
+      type: String,
+      enum: ["plan", "scheme"],
+    },
     selectedPlan: {
-      id: { type: String, required: true },
-      category: { type: String, enum: ["weekly", "monthly"], required: true },
-      name: {
-        en: { type: String, required: true },
-        ta: { type: String, required: true },
+      type: selectedPlanSchema,
+      required: function (this: { applicationType?: string }) {
+        return this.applicationType !== "scheme";
       },
-      amount: { type: String, required: true },
-      duration: {
-        en: { type: String, required: true },
-        ta: { type: String, required: true },
+    },
+    selectedScheme: {
+      type: selectedSchemeSchema,
+      required: function (this: { applicationType?: string }) {
+        return this.applicationType === "scheme";
       },
-      total: { type: String, required: true },
-      advertised: { type: String, required: true },
     },
     status: {
       type: String,
@@ -114,6 +207,9 @@ applicationSchema.index({
 });
 
 export type ApplicationDocument = InferSchemaType<typeof applicationSchema>;
+export type SelectedSchemeSnapshot = NonNullable<
+  ApplicationDocument["selectedScheme"]
+>;
 
 export const ApplicationModel =
   (mongoose.models.Application as Model<ApplicationDocument>) ??

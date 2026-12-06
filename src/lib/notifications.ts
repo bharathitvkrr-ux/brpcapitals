@@ -1,7 +1,8 @@
 import nodemailer from "nodemailer";
+import type { SelectedSchemeSnapshot } from "../models/Application";
 import { getConfirmedContactDetails } from "./site-config";
 
-export type ApplicationNotificationDetails = {
+type ApplicantNotificationDetails = {
   applicationId: string;
   applicant: {
     name: string;
@@ -9,6 +10,10 @@ export type ApplicationNotificationDetails = {
     phone: string;
     address: string;
   };
+};
+
+type PlanNotificationSelection = {
+  applicationType: "plan";
   plan: {
     id: string;
     name: { en: string; ta: string };
@@ -18,6 +23,14 @@ export type ApplicationNotificationDetails = {
     advertised: string;
   };
 };
+
+type SchemeNotificationSelection = {
+  applicationType: "scheme";
+  scheme: SelectedSchemeSnapshot;
+};
+
+export type ApplicationNotificationDetails = ApplicantNotificationDetails &
+  (PlanNotificationSelection | SchemeNotificationSelection);
 
 export type NotificationSendResult = {
   status: "SENT" | "FAILED" | "UNKNOWN";
@@ -63,22 +76,165 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#039;");
 }
 
+type EmailDetailRow = {
+  label: string;
+  value: string;
+  secondary?: string;
+  textValue?: string;
+};
+
+type ApplicationSelectionDetails = {
+  heading: string;
+  rows: EmailDetailRow[];
+};
+
+function getApplicationSelectionDetails(
+  details: ApplicationNotificationDetails,
+): ApplicationSelectionDetails | null {
+  if (details.applicationType === "plan") {
+    return {
+      heading: "Selected Chit Plan",
+      rows: [
+        {
+          label: "Plan",
+          value: details.plan.name.en,
+          secondary: details.plan.name.ta,
+          textValue: `${details.plan.name.en} (${details.plan.name.ta})`,
+        },
+        { label: "Plan ID", value: details.plan.id },
+        { label: "Amount", value: details.plan.amount },
+        {
+          label: "Duration",
+          value: details.plan.duration.en,
+          secondary: details.plan.duration.ta,
+          textValue: details.plan.duration.en,
+        },
+        { label: "Total", value: details.plan.total },
+        { label: "Advertised Total", value: details.plan.advertised },
+      ],
+    };
+  }
+
+  const scheme = details.scheme;
+  const schemeName = scheme.name;
+  if (
+    !scheme.id ||
+    !schemeName?.en ||
+    !schemeName.ta ||
+    (scheme.type !== "kulukal" && scheme.type !== "chit")
+  ) {
+    return null;
+  }
+
+  const rows: EmailDetailRow[] = [
+    {
+      label: "Scheme",
+      value: schemeName.en,
+      secondary: schemeName.ta,
+      textValue: `${schemeName.en} (${schemeName.ta})`,
+    },
+    { label: "Scheme ID", value: scheme.id },
+    {
+      label: "Scheme type",
+      value: scheme.type === "kulukal" ? "Kulukal" : "Chit",
+    },
+  ];
+
+  if (scheme.type === "kulukal") {
+    if (
+      typeof scheme.durationWeeks !== "number" ||
+      !scheme.weeklyPayment ||
+      !scheme.eligibleWinnerRewardOptions?.length ||
+      !scheme.festivalWinnerReward
+    ) {
+      return null;
+    }
+
+    const rewards = scheme.eligibleWinnerRewardOptions.map((option) => {
+      if (option.kind === "giftBox") {
+        return "Gift box";
+      }
+      if (option.kind === "prizeMoney" && option.amount) {
+        return `Prize money ${option.amount}`;
+      }
+      return null;
+    });
+    if (rewards.some((reward) => reward === null)) {
+      return null;
+    }
+
+    rows.push(
+      { label: "Duration", value: `${scheme.durationWeeks} weeks` },
+      { label: "Weekly payment", value: scheme.weeklyPayment },
+      {
+        label: "Eligible winner reward options",
+        value: rewards.join(" or "),
+      },
+      {
+        label: "Festival winner reward",
+        value: [
+          scheme.festivalWinnerReward.prizeMoney,
+          scheme.festivalWinnerReward.fullAmountPaidBack
+            ? "full amount paid back"
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" plus "),
+      },
+    );
+    return { heading: "Selected Scheme", rows };
+  }
+
+  if (!scheme.pendingDetails?.length) {
+    return null;
+  }
+
+  if (scheme.monthlyPayment) {
+    rows.push({ label: "Monthly payment", value: scheme.monthlyPayment });
+  }
+  if (scheme.durationMonths) {
+    rows.push({ label: "Duration", value: `${scheme.durationMonths} months` });
+  }
+
+  const pendingDetailLabels: Record<string, string> = {
+    monthWiseSchedule:
+      "Month-wise payment, dividend and prize-money schedule",
+    paymentSchedule: "Payment schedule",
+    duration: "Duration",
+    dividendDetails: "Dividend details",
+    prizeDetails: "Prize details",
+  };
+
+  for (const detail of scheme.pendingDetails) {
+    const label = pendingDetailLabels[detail.id];
+    if (!label) {
+      return null;
+    }
+    rows.push({ label, value: "Coming Soon" });
+  }
+
+  return { heading: "Selected Scheme", rows };
+}
+
+function buildEmailDetailRows(rows: EmailDetailRow[]): string {
+  return rows
+    .map((row, index) => {
+      const borderTop =
+        index === 0 ? "" : "border-top:1px solid #e6e2d8;";
+      return `<tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;${borderTop}">${escapeHtml(row.label)}</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;${borderTop}">${escapeHtml(row.value)}${row.secondary ? `<br><span style="color:#6b716b;">${escapeHtml(row.secondary)}</span>` : ""}</td></tr>`;
+    })
+    .join("");
+}
+
 function buildApplicationEmailHtml(
   details: ApplicationNotificationDetails,
+  selection: ApplicationSelectionDetails,
 ): string {
   const applicationId = escapeHtml(details.applicationId);
   const name = escapeHtml(details.applicant.name);
   const email = escapeHtml(details.applicant.email);
   const phone = escapeHtml(details.applicant.phone);
   const address = escapeHtml(details.applicant.address);
-  const planId = escapeHtml(details.plan.id);
-  const planNameEn = escapeHtml(details.plan.name.en);
-  const planNameTa = escapeHtml(details.plan.name.ta);
-  const amount = escapeHtml(details.plan.amount);
-  const durationEn = escapeHtml(details.plan.duration.en);
-  const durationTa = escapeHtml(details.plan.duration.ta);
-  const total = escapeHtml(details.plan.total);
-  const advertised = escapeHtml(details.plan.advertised);
   const contact = getConfirmedContactDetails();
 
   const contactLines = [
@@ -135,15 +291,10 @@ function buildApplicationEmailHtml(
                     <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Address</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${address}</td></tr>
                   </table>
                 </td></tr>
-                <tr><td style="padding-top:24px;color:#252a26;font-size:17px;line-height:22px;font-weight:700;">Selected Chit Plan</td></tr>
+                <tr><td style="padding-top:24px;color:#252a26;font-size:17px;line-height:22px;font-weight:700;">${escapeHtml(selection.heading)}</td></tr>
                 <tr><td style="padding-top:10px;">
                   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e6e2d8;">
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;">Plan</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;">${planNameEn}<br><span style="color:#6b716b;">${planNameTa}</span></td></tr>
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Plan ID</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${planId}</td></tr>
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Amount</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${amount}</td></tr>
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Duration</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${durationEn}<br><span style="color:#6b716b;">${durationTa}</span></td></tr>
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Total</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${total}</td></tr>
-                    <tr><td width="35%" style="padding:10px 12px;background-color:#f9f8f3;color:#6b716b;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">Advertised Total</td><td style="padding:10px 12px;color:#252a26;font-size:13px;line-height:18px;border-top:1px solid #e6e2d8;">${advertised}</td></tr>
+                    ${buildEmailDetailRows(selection.rows)}
                   </table>
                 </td></tr>
               </table>
@@ -163,9 +314,44 @@ function buildApplicationEmailHtml(
 </html>`;
 }
 
+export function buildApplicationNotificationContent(
+  details: ApplicationNotificationDetails,
+): { text: string; html: string } | null {
+  const selection = getApplicationSelectionDetails(details);
+  if (!selection) {
+    return null;
+  }
+
+  return {
+    text: [
+      "A new BRP application was submitted.",
+      "",
+      `Application ID: ${details.applicationId}`,
+      `Name: ${details.applicant.name}`,
+      `Email: ${details.applicant.email}`,
+      `Phone: ${details.applicant.phone}`,
+      `Address: ${details.applicant.address}`,
+      selection.heading,
+      ...selection.rows.map(
+        (row) => `${row.label}: ${row.textValue ?? row.value}`,
+      ),
+    ].join("\n"),
+    html: buildApplicationEmailHtml(details, selection),
+  };
+}
+
 export async function sendApplicationEmail(
   details: ApplicationNotificationDetails,
 ): Promise<NotificationSendResult> {
+  const content = buildApplicationNotificationContent(details);
+  if (!content) {
+    return {
+      status: "FAILED",
+      error: "APPLICATION_NOTIFICATION_DATA_INVALID",
+      retryable: false,
+    };
+  }
+
   try {
     const host = getRequiredEnvironmentVariable("SMTP_HOST");
     const port = Number(getRequiredEnvironmentVariable("SMTP_PORT"));
@@ -196,23 +382,9 @@ export async function sendApplicationEmail(
     await transporter.sendMail({
       from,
       to: adminEmail,
-      subject: `New chit application ${details.applicationId}`,
-      text: [
-        "A new BRP application was submitted.",
-        "",
-        `Application ID: ${details.applicationId}`,
-        `Name: ${details.applicant.name}`,
-        `Email: ${details.applicant.email}`,
-        `Phone: ${details.applicant.phone}`,
-        `Address: ${details.applicant.address}`,
-        `Plan: ${details.plan.name.en} (${details.plan.name.ta})`,
-        `Plan ID: ${details.plan.id}`,
-        `Amount: ${details.plan.amount}`,
-        `Duration: ${details.plan.duration.en}`,
-        `Total: ${details.plan.total}`,
-        `Advertised Total: ${details.plan.advertised}`,
-      ].join("\n"),
-      html: buildApplicationEmailHtml(details),
+      subject: `${details.applicationType === "scheme" ? "New scheme application" : "New chit application"} ${details.applicationId}`,
+      text: content.text,
+      html: content.html,
     });
 
     return { status: "SENT" };
@@ -239,6 +411,14 @@ export async function sendApplicationEmail(
 export async function sendApplicationWhatsapp(
   details: ApplicationNotificationDetails,
 ): Promise<NotificationSendResult> {
+  if (details.applicationType !== "plan") {
+    return {
+      status: "FAILED",
+      error: "WHATSAPP_SCHEME_NOTIFICATION_NOT_SUPPORTED",
+      retryable: false,
+    };
+  }
+
   try {
     const token = getRequiredEnvironmentVariable("WHATSAPP_ACCESS_TOKEN");
     const phoneNumberId = getRequiredEnvironmentVariable(

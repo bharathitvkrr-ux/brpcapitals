@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getTranslations } from "../../lib/i18n";
+import {
+  isApplicationReturnPath,
+  type ApplicationReturnPath,
+} from "../../lib/application-return-path";
 import PageHero from "./page-hero";
 import PublicIcon from "./public-icon";
 import { usePublicLanguage } from "./public-language-provider";
@@ -16,6 +20,8 @@ export default function ApplicationSuccessPage() {
   const [verificationState, setVerificationState] = useState<
     "loading" | "valid" | "invalid"
   >(applicationId ? "loading" : "invalid");
+  const [returnPath, setReturnPath] =
+    useState<ApplicationReturnPath>("/plans");
 
   useEffect(() => {
     if (!applicationId) {
@@ -35,17 +41,32 @@ export default function ApplicationSuccessPage() {
         }
 
         const result = (await response.json()) as {
-          applicationId?: string;
-          status?: string;
+          applicationId?: unknown;
+          returnPath?: unknown;
         };
-        setVerificationState(
-          result.applicationId === applicationId ? "valid" : "invalid",
-        );
+        const verifiedReturnPath = result.returnPath ?? "/plans";
+        if (
+          result.applicationId !== applicationId ||
+          !isApplicationReturnPath(verifiedReturnPath)
+        ) {
+          setVerificationState("invalid");
+          return;
+        }
+
+        setReturnPath(verifiedReturnPath);
+        setVerificationState("valid");
       })
       .catch(() => setVerificationState("invalid"));
 
     return () => controller.abort();
   }, [applicationId]);
+
+  const backLabel =
+    returnPath === "/kulukal"
+      ? t.applicationSuccess.backToKulukal
+      : returnPath === "/chit-schemes"
+        ? t.applicationSuccess.backToChitSchemes
+        : t.applicationSuccess.back;
 
   return (
     <main className="application-success-page">
@@ -75,8 +96,8 @@ export default function ApplicationSuccessPage() {
                 </p>
               </>
             )}
-            <Link className="btn btn-primary" href="/plans">
-              {t.applicationSuccess.back}
+            <Link className="btn btn-primary" href={returnPath}>
+              {backLabel}
             </Link>
           </div>
         </div>

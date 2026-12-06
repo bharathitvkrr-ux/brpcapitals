@@ -15,7 +15,7 @@ export default function PlanCard({ plan }: { plan: Plan }) {
   const period = isWeekly ? t.common.week : t.common.month;
 
   return (
-    <article className="plan-card">
+    <article className="plan-card ">
       <div className="plan-top">
         <span>{isWeekly ? t.form.weekly : t.form.monthly}</span>
         <h3>
