@@ -5,11 +5,13 @@ export default function SchemeCard({
   title,
   applyLabel,
   applyHref,
+  details,
   children,
 }: {
   title: string;
   applyLabel: string;
   applyHref: string;
+  details?: { label: string; href: string };
   children: ReactNode;
 }) {
   return (
@@ -19,6 +21,15 @@ export default function SchemeCard({
       </header>
       <div className="scheme-card__details">{children}</div>
       <div className="scheme-card__actions">
+        {details && (
+          <Link
+            className="btn btn-secondary"
+            href={details.href}
+            aria-label={`${details.label}: ${title}`}
+          >
+            {details.label}
+          </Link>
+        )}
         <Link
           className="btn btn-primary"
           href={applyHref}
