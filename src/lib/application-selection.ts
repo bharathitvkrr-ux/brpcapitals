@@ -64,15 +64,20 @@ export function createSchemeSnapshot(scheme: Scheme) {
 
   return {
     ...identity,
-    ...(scheme.monthlyPayment
+    chitValue: scheme.chitValue,
+    ...("monthlyPayment" in scheme && scheme.monthlyPayment
       ? { monthlyPayment: scheme.monthlyPayment }
       : {}),
-    ...(scheme.durationMonths
+    ...("durationMonths" in scheme && scheme.durationMonths
       ? { durationMonths: scheme.durationMonths }
       : {}),
-    pendingDetails: scheme.pendingDetails.map((detail) => ({
-      id: detail.id,
-      ...("includes" in detail ? { includes: [...detail.includes] } : {}),
-    })),
+    ...("pendingDetails" in scheme
+      ? {
+          pendingDetails: scheme.pendingDetails.map((detail) => ({
+            id: detail.id,
+            ...("includes" in detail ? { includes: [...detail.includes] } : {}),
+          })),
+        }
+      : {}),
   };
 }

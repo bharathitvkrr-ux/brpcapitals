@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import type { SelectedSchemeSnapshot } from "../models/Application";
+import { formatRupees } from "../features/schemes/format-rupees";
 import { getConfirmedContactDetails } from "./site-config";
 
 type ApplicantNotificationDetails = {
@@ -185,32 +186,11 @@ function getApplicationSelectionDetails(
     return { heading: "Selected Scheme", rows };
   }
 
-  if (!scheme.pendingDetails?.length) {
-    return null;
-  }
-
-  if (scheme.monthlyPayment) {
-    rows.push({ label: "Monthly payment", value: scheme.monthlyPayment });
-  }
-  if (scheme.durationMonths) {
-    rows.push({ label: "Duration", value: `${scheme.durationMonths} months` });
-  }
-
-  const pendingDetailLabels: Record<string, string> = {
-    monthWiseSchedule:
-      "Month-wise payment, dividend and prize-money schedule",
-    paymentSchedule: "Payment schedule",
-    duration: "Duration",
-    dividendDetails: "Dividend details",
-    prizeDetails: "Prize details",
-  };
-
-  for (const detail of scheme.pendingDetails) {
-    const label = pendingDetailLabels[detail.id];
-    if (!label) {
-      return null;
-    }
-    rows.push({ label, value: "Coming Soon" });
+  if (typeof scheme.chitValue === "number") {
+    rows.push({
+      label: "Chit value",
+      value: formatRupees(scheme.chitValue),
+    });
   }
 
   return { heading: "Selected Scheme", rows };

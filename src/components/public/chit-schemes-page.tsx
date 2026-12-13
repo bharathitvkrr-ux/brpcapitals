@@ -24,28 +24,15 @@ export default function ChitSchemesPage() {
             {chitSchemes.map((scheme) => (
               <SchemeCard
                 key={scheme.id}
-                title={scheme.name[language]}
+                title={`${formatRupees(scheme.chitValue)} ${t.schemePages.chit.cardTitleSuffix}`}
                 applyLabel={t.nav.apply}
                 applyHref={`/apply?schemeId=${encodeURIComponent(scheme.id)}`}
-                details={{
-                  label: t.common.view,
-                  href: `/chit-schemes/${encodeURIComponent(scheme.id)}`,
-                }}
+                selectPlanLabel={t.schemePages.chit.selectPlan}
               >
                 <dl className="scheme-facts">
                   <div>
                     <dt>{t.schemePages.chit.schemeValue}</dt>
                     <dd>{formatRupees(scheme.chitValue)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.schemePages.chit.duration}</dt>
-                    <dd>
-                      {scheme.durationMonths} {t.schemePages.shared.months}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.schemePages.chit.monthlyPayment}</dt>
-                    <dd>{formatRupees(scheme.monthlyBaseAmount)}</dd>
                   </div>
                 </dl>
               </SchemeCard>

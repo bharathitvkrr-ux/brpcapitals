@@ -7,7 +7,10 @@ export type SchemeId =
   | "kulukal-500"
   | "chit-50k"
   | "chit-1-lakh"
-  | "chit-2-lakh";
+  | "chit-2-lakh"
+  | "chit-3-lakh"
+  | "chit-5-lakh"
+  | "chit-10-lakh";
 
 export type LocalizedSchemeName = Readonly<Record<Language, string>>;
 
@@ -82,7 +85,7 @@ export type TenMonthChitSchedule = readonly [
   ChitScheduleRowForMonth<10>,
 ];
 
-export type ChitScheme = Readonly<{
+export type ExistingChitScheme = Readonly<{
   id: "chit-50k" | "chit-1-lakh" | "chit-2-lakh";
   type: "chit";
   name: LocalizedSchemeName;
@@ -96,5 +99,14 @@ export type ChitScheme = Readonly<{
   bonus: true;
   pendingDetails: readonly ChitPendingDetail[];
 }>;
+
+export type ApplicationOnlyChitScheme = Readonly<{
+  id: "chit-3-lakh" | "chit-5-lakh" | "chit-10-lakh";
+  type: "chit";
+  name: LocalizedSchemeName;
+  chitValue: number;
+}>;
+
+export type ChitScheme = ExistingChitScheme | ApplicationOnlyChitScheme;
 
 export type Scheme = KulukalScheme | ChitScheme;

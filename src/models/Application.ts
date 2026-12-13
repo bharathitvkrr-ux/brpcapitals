@@ -103,6 +103,7 @@ const selectedSchemeSchema = new Schema(
     },
     monthlyPayment: { type: String },
     durationMonths: { type: Number, min: 1 },
+    chitValue: { type: Number, min: 1 },
     pendingDetails: {
       type: [schemePendingDetailSchema],
       default: undefined,

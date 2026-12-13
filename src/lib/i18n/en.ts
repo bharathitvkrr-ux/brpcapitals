@@ -48,11 +48,13 @@ export const en = {
     chit: {
       metaTitle: "Chit Schemes",
       metaDescription:
-        "Explore BRP's ₹50,000, ₹1,00,000 and ₹2,00,000 10-month chit schemes with complete monthly schedules.",
+        "Explore BRP's Kuberan chit schemes and select an available plan.",
       eyebrow: "Chit Schemes",
-      title: "BRP Chit Schemes",
+      title: "Kuberan Chit Scheme",
       intro:
-        "Compare each scheme's value, monthly base amount and complete 10-month schedule.",
+        "Explore the available chit scheme values and apply for the scheme that suits you.",
+      cardTitleSuffix: "Chit Scheme",
+      selectPlan: "Select Plan",
       schemeValue: "Chit value",
       monthlyPayment: "Monthly base amount",
       duration: "Duration",

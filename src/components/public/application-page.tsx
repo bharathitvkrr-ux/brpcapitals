@@ -259,9 +259,7 @@ export default function ApplicationPage({
   const selectedSchemeDetails =
     selectedScheme?.type === "kulukal"
       ? `${selectedScheme.weeklyPayment} · ${selectedScheme.durationWeeks} ${t.schemePages.shared.weeks}`
-      : selectedScheme?.monthlyPayment && selectedScheme.durationMonths
-        ? `${selectedScheme.monthlyPayment} · ${selectedScheme.durationMonths} ${t.schemePages.shared.months}`
-        : undefined;
+      : undefined;
 
   return (
     <main className="application-page">

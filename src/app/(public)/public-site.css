@@ -1823,6 +1823,14 @@
   font-weight: 700;
 }
 
+.public-site .scheme-card__select-plan {
+  margin: 0 0 6px;
+  color: var(--bt-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
 .public-site .scheme-card__details {
   flex: 1;
   padding: 8px 24px 4px;

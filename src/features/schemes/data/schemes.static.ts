@@ -2,8 +2,14 @@ import type { ChitScheme, KulukalScheme, Scheme } from "../types";
 import { formatRupees } from "../format-rupees";
 
 function createChitScheme(
-  scheme: Omit<ChitScheme, "monthlyPayment">,
-): ChitScheme {
+  scheme: Omit<
+    Extract<ChitScheme, { id: "chit-50k" | "chit-1-lakh" | "chit-2-lakh" }>,
+    "monthlyPayment"
+  >,
+): Extract<
+  ChitScheme,
+  { id: "chit-50k" | "chit-1-lakh" | "chit-2-lakh" }
+> {
   return {
     ...scheme,
     monthlyPayment: formatRupees(scheme.monthlyBaseAmount),
@@ -45,8 +51,8 @@ export const schemes: readonly Scheme[] = [
     id: "chit-50k",
     type: "chit",
     name: {
-      en: "₹5,000 × 10 Months = ₹50,000 Chit Scheme",
-      ta: "₹5,000 × 10 மாதங்கள் = ₹50,000 சீட்டுத் திட்டம்",
+      en: "₹50,000 Chit Scheme",
+      ta: "₹50,000 சீட்டுத் திட்டம்",
     },
     chitValue: 50_000,
     durationMonths: 10,
@@ -132,8 +138,8 @@ export const schemes: readonly Scheme[] = [
     id: "chit-1-lakh",
     type: "chit",
     name: {
-      en: "₹10,000 × 10 Months = ₹1,00,000 Chit Scheme",
-      ta: "₹10,000 × 10 மாதங்கள் = ₹1,00,000 சீட்டுத் திட்டம்",
+      en: "₹1,00,000 Chit Scheme",
+      ta: "₹1,00,000 சீட்டுத் திட்டம்",
     },
     chitValue: 100_000,
     durationMonths: 10,
@@ -219,8 +225,8 @@ export const schemes: readonly Scheme[] = [
     id: "chit-2-lakh",
     type: "chit",
     name: {
-      en: "₹20,000 × 10 Months = ₹2,00,000 Chit Scheme",
-      ta: "₹20,000 × 10 மாதங்கள் = ₹2,00,000 சீட்டுத் திட்டம்",
+      en: "₹2,00,000 Chit Scheme",
+      ta: "₹2,00,000 சீட்டுத் திட்டம்",
     },
     chitValue: 200_000,
     durationMonths: 10,
@@ -302,6 +308,33 @@ export const schemes: readonly Scheme[] = [
     bonus: true,
     pendingDetails: [],
   }),
+  {
+    id: "chit-3-lakh",
+    type: "chit",
+    name: {
+      en: "₹3,00,000 Chit Scheme",
+      ta: "₹3,00,000 சீட்டுத் திட்டம்",
+    },
+    chitValue: 300_000,
+  },
+  {
+    id: "chit-5-lakh",
+    type: "chit",
+    name: {
+      en: "₹5,00,000 Chit Scheme",
+      ta: "₹5,00,000 சீட்டுத் திட்டம்",
+    },
+    chitValue: 500_000,
+  },
+  {
+    id: "chit-10-lakh",
+    type: "chit",
+    name: {
+      en: "₹10,00,000 Chit Scheme",
+      ta: "₹10,00,000 சீட்டுத் திட்டம்",
+    },
+    chitValue: 1_000_000,
+  },
 ];
 
 export const kulukalSchemes = schemes.filter(
