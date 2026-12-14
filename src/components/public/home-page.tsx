@@ -200,6 +200,30 @@ export default function HomePage() {
             title={t.home.plansTitle}
             text={t.home.plansText}
           />
+          <div className="home-plan-links">
+            <Link
+              className="home-plan-link-card home-plan-link-card--kulukal"
+              href="/kulukal"
+            >
+              <h3>{t.home.kulukalPlansTitle}</h3>
+              <p>{t.home.kulukalPlansText}</p>
+              <span className="home-plan-link-card__cta">
+                {t.home.kulukalPlansCta}
+                <HomeIcon name="arrow" size={18} />
+              </span>
+            </Link>
+            <Link
+              className="home-plan-link-card home-plan-link-card--chit"
+              href="/chit-schemes"
+            >
+              <h3>{t.home.kuberanSchemesTitle}</h3>
+              <p>{t.home.kuberanSchemesText}</p>
+              <span className="home-plan-link-card__cta">
+                {t.home.kuberanSchemesCta}
+                <HomeIcon name="arrow" size={18} />
+              </span>
+            </Link>
+          </div>
           <div className="plan-category-head">
             <div>
               <h3>{t.home.weeklyTitle}</h3>

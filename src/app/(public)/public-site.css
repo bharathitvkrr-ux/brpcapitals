@@ -618,6 +618,79 @@
   background: #fbfaf7;
 }
 
+.public-site .home-plan-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 60px;
+}
+
+.public-site .home-plan-link-card {
+  min-width: 0;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid var(--bt-border);
+  border-radius: 16px;
+  color: var(--bt-charcoal);
+  text-decoration: none;
+  transition:
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-site .home-plan-link-card--kulukal {
+  background: var(--bt-white);
+  border-top: 4px solid var(--bt-emerald);
+}
+
+.public-site .home-plan-link-card--chit {
+  background: var(--bt-cream);
+  border-top: 4px solid var(--bt-gold);
+}
+
+.public-site .home-plan-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--bt-gold);
+}
+
+.public-site .home-plan-link-card:focus-visible {
+  outline-color: var(--bt-emerald);
+}
+
+.public-site .home-plan-link-card h3 {
+  color: var(--bt-emerald);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.public-site .home-plan-link-card p {
+  margin-top: 10px;
+  color: var(--bt-muted);
+  line-height: 1.65;
+}
+
+.public-site .home-plan-link-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 24px;
+  color: var(--bt-emerald);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.public-site .home-plan-link-card__cta svg {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-site .home-plan-link-card:hover .home-plan-link-card__cta svg {
+  transform: translateX(3px);
+}
+
 .public-site .plan-category-head {
   display: flex;
   justify-content: space-between;
@@ -944,6 +1017,17 @@
 @media (max-width: 780px) {
   .public-site .section {
     padding: 72px 0;
+  }
+
+  .public-site .home-plan-links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+
+  .public-site .home-plan-link-card {
+    min-height: 200px;
+    padding: 24px;
   }
 
   .public-site .hero {
